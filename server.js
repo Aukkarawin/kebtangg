@@ -495,6 +495,11 @@ ${goalListText}
   }
 });
 
+// รองรับการเข้าหน้าย่อยทุกหน้า (เช่น /dashboard, /login) ให้เปิดหน้าเว็บหลักเสมอโดยไม่ติด 404
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 const PORT = process.env.PORT || 3000;
 if (!isVercel) {
   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
