@@ -62,6 +62,13 @@ async function getDB() {
       note TEXT,
       transRef TEXT
     );
+    CREATE TABLE IF NOT EXISTS goals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      userId INTEGER,
+      title TEXT,
+      targetAmount REAL,
+      savedAmount REAL DEFAULT 0
+    );
   `);
   saveDB();
   return db;
@@ -101,6 +108,7 @@ function auth(req, res, next) {
   }
 }
 
+// --- API สมัครสมาชิก / เข้าสู่ระบบ ---
 app.post('/api/register', async (req, res) => {
   const { username, password, accountName } = req.body;
   if (!username || !password || !accountName) {
@@ -121,7 +129,6 @@ app.post('/api/register', async (req, res) => {
     const token = jwt.sign(newUser, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: newUser });
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: 'เกิดข้อผิดพลาด: ' + err.message });
   }
 });
@@ -142,6 +149,7 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+// --- API รายรับ-รายจ่าย ---
 app.get('/api/transactions', auth, async (req, res) => {
   try {
     const database = await getDB();
@@ -170,11 +178,16 @@ app.post('/api/transactions', auth, async (req, res) => {
 app.put('/api/transactions/:id', auth, async (req, res) => {
   try {
     const database = await getDB();
-    database.run('UPDATE transactions SET category = ? WHERE id = ? AND userId = ?', [req.body.category, Number(req.params.id), req.user.id]);
+    if (req.body.category) {
+      database.run('UPDATE transactions SET category = ? WHERE id = ? AND userId = ?', [req.body.category, Number(req.params.id), req.user.id]);
+    }
+    if (req.body.type) {
+      database.run('UPDATE transactions SET type = ? WHERE id = ? AND userId = ?', [req.body.type, Number(req.params.id), req.user.id]);
+    }
     saveDB();
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: 'ไม่สามารถอัปเดตหมวดหมู่ได้' });
+    res.status(500).json({ error: 'ไม่สามารถอัปเดตรายการได้' });
   }
 });
 
@@ -189,6 +202,76 @@ app.delete('/api/transactions/:id', auth, async (req, res) => {
   }
 });
 
+// --- API เป้าหมายการออม (Goals) ---
+app.get('/api/goals', auth, async (req, res) => {
+  try {
+    const database = await getDB();
+    const rows = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ data: rows });
+  } catch (err) {
+    res.status(500).json({ error: 'ไม่สามารถดึงข้อมูลเป้าหมายได้' });
+  }
+});
+
+app.post('/api/goals', auth, async (req, res) => {
+  const { title, targetAmount } = req.body;
+  if (!title || !targetAmount) return res.status(400).json({ error: 'กรุณากรอกชื่อเป้าหมายและจำนวนเงิน' });
+  try {
+    const database = await getDB();
+    database.run('INSERT INTO goals (userId, title, targetAmount, savedAmount) VALUES (?, ?, ?, 0)', [req.user.id, title, parseFloat(targetAmount)]);
+    saveDB();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'ไม่สามารถสร้างเป้าหมายได้' });
+  }
+});
+
+app.post('/api/goals/:id/allocate', auth, async (req, res) => {
+  const addAmount = parseFloat(req.body.amount);
+  const deductFromIncome = req.body.deductFromIncome !== false;
+  if (!addAmount || addAmount <= 0) return res.status(400).json({ error: 'จำนวนเงินไม่ถูกต้อง' });
+
+  try {
+    const database = await getDB();
+    const goal = queryOne(database, 'SELECT * FROM goals WHERE id = ? AND userId = ?', [Number(req.params.id), req.user.id]);
+    if (!goal) return res.status(404).json({ error: 'ไม่พบเป้าหมาย' });
+
+    const newSaved = (parseFloat(goal.savedAmount) || 0) + addAmount;
+    database.run('UPDATE goals SET savedAmount = ? WHERE id = ? AND userId = ?', [newSaved, Number(req.params.id), req.user.id]);
+
+    if (deductFromIncome) {
+      const now = new Date();
+      const dateStr = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + ' ' +
+        String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0');
+
+      database.run(
+        'INSERT INTO transactions (userId, date, amount, type, sender, receiver, category, note, transRef) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [req.user.id, dateStr, addAmount, 'expense', 'รายได้หลัก', `กระปุกเป้าหมาย: ${goal.title}`, 'ออมเงินเป้าหมาย', `หักออมเข้าเป้าหมาย "${goal.title}"`, '']
+      );
+    }
+
+    saveDB();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'ไม่สามารถจัดสรรเงินเข้าเป้าหมายได้' });
+  }
+});
+
+app.delete('/api/goals/:id', auth, async (req, res) => {
+  try {
+    const database = await getDB();
+    database.run('DELETE FROM goals WHERE id = ? AND userId = ?', [Number(req.params.id), req.user.id]);
+    saveDB();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'ไม่สามารถลบเป้าหมายได้' });
+  }
+});
+
+// --- API สแกนสลิปด้วย Gemini (เช็กเฉพาะผู้รับโอนเข้าบัญชีเรา + ตัดเข้าเป้าหมายจากบันทึกช่วยจำ) ---
 app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูปภาพ' });
 
@@ -196,19 +279,31 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error('ยังไม่ได้ตั้งค่า GEMINI_API_KEY ในระบบ');
 
+    const database = await getDB();
+    const userGoals = queryAll(database, 'SELECT id, title, savedAmount, targetAmount FROM goals WHERE userId = ?', [req.user.id]);
+    const goalListText = userGoals.length
+      ? userGoals.map(g => `- ID:${g.id} ชื่อเป้าหมาย "${g.title}"`).join('\n')
+      : 'ไม่มีเป้าหมาย';
+
     const imageBase64 = fs.readFileSync(req.file.path).toString('base64');
     const mimeType = req.file.mimetype || 'image/jpeg';
     const accountName = req.user.accountName;
 
-    const prompt = `อ่านข้อมูลจากสลิปโอนเงินนี้และตอบกลับเป็น JSON ตามรูปแบบนี้:
+    const prompt = `อ่านข้อมูลจากสลิปโอนเงินนี้ โดยเฉพาะชื่อผู้รับเงินและข้อความในช่อง "บันทึกช่วยจำ / Memo / Note" (หากมี)
+รายชื่อเป้าหมายการออมของผู้ใช้ตอนนี้:
+${goalListText}
+
+ให้ตอบกลับเป็น JSON ตามรูปแบบนี้เท่านั้น:
 {
   "date": "YYYY-MM-DD HH:mm",
   "amount": 0.00,
   "sender": "ชื่อผู้โอน",
   "receiver": "ชื่อผู้รับ",
   "transRef": "รหัสอ้างอิงสลิป",
-  "category": "เลือก 1 หมวดหมู่จาก: อาหาร, เดินทาง, ช้อปปิ้ง, บิล/ค่าน้ำไฟ, โอนเงิน, เงินเดือน/รายรับ, อื่นๆ",
-  "note": "บันทึกช่วยจำสั้นๆ"
+  "memo": "ข้อความที่เขียนในช่องบันทึกช่วยจำของสลิป (ถ้าไม่มีให้ใส่ค่าว่าง)",
+  "matchedGoalId": ใส่ตัวเลข ID ของเป้าหมายที่ตรงกับข้อความในบันทึกช่วยจำ (เช่น บันทึกช่วยจำเขียนว่า ps5 และมีเป้าหมายชื่อ PS5 ให้ใส่ ID ของเป้าหมายนั้น แต่ถ้าไม่ตรงกับเป้าหมายใดเลยให้ใส่ null),
+  "category": "ถ้าตรงกับเป้าหมายให้ใส่ 'ออมเงินเป้าหมาย' มิฉะนั้นเลือก 1 หมวดหมู่จาก: อาหาร, เดินทาง, ช้อปปิ้ง, บิล/ค่าน้ำไฟ, โอนเงิน, เงินเดือน/รายรับ, อื่นๆ",
+  "note": "สรุปรายการสั้นๆ (ถ้ามีบันทึกช่วยจำให้นำมาใส่ตรงนี้ด้วย)"
 }`;
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
@@ -239,28 +334,64 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
     const cleanJson = jsonMatch ? jsonMatch[0] : '{}';
     const parsed = JSON.parse(cleanJson);
 
-    const isIncome = parsed.receiver && parsed.receiver.includes(accountName);
-    const type = isIncome ? 'income' : 'expense';
+    const amountVal = parseFloat(parsed.amount) || 0;
+    const memoText = (parsed.memo || parsed.note || '').trim();
+    const isReceiverMe = parsed.receiver && parsed.receiver.toLowerCase().includes(accountName.toLowerCase());
 
-    const database = await getDB();
+    // ตรวจสอบการจับคู่เป้าหมาย (เฉพาะรายการที่โอนเข้าบัญชีเราเท่านั้น ไม่ดูคนโอนให้)
+    let matchedGoal = null;
+    if (isReceiverMe) {
+      if (parsed.matchedGoalId) {
+        matchedGoal = userGoals.find(g => Number(g.id) === Number(parsed.matchedGoalId));
+      }
+      if (!matchedGoal && memoText) {
+        const lowerMemo = memoText.toLowerCase();
+        matchedGoal = userGoals.find(g => {
+          const lowerTitle = g.title.toLowerCase();
+          return lowerMemo.includes(lowerTitle) || lowerTitle.includes(lowerMemo);
+        });
+      }
+    }
+
+    let type = isReceiverMe ? 'income' : 'expense';
+    let category = parsed.category || 'อื่นๆ';
+    let finalNote = parsed.note || memoText || '';
+    let matchedGoalTitle = null;
+
+    if (isReceiverMe && matchedGoal && amountVal > 0) {
+      const newSaved = (parseFloat(matchedGoal.savedAmount) || 0) + amountVal;
+      database.run('UPDATE goals SET savedAmount = ? WHERE id = ? AND userId = ?', [newSaved, Number(matchedGoal.id), req.user.id]);
+      type = 'expense';
+      category = 'ออมเงินเป้าหมาย';
+      matchedGoalTitle = matchedGoal.title;
+      finalNote = `ออมเข้าเป้าหมาย "${matchedGoal.title}"${memoText ? ` (${memoText})` : ''}`;
+    }
+
     database.run(
       'INSERT INTO transactions (userId, date, amount, type, sender, receiver, category, note, transRef) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         req.user.id,
         parsed.date || new Date().toISOString().slice(0, 16).replace('T', ' '),
-        parseFloat(parsed.amount) || 0,
+        amountVal,
         type,
         parsed.sender || '-',
         parsed.receiver || '-',
-        parsed.category || 'อื่นๆ',
-        parsed.note || '',
+        category,
+        finalNote,
         parsed.transRef || ''
       ]
     );
     saveDB();
 
     fs.unlinkSync(req.file.path);
-    res.json({ success: true, data: parsed });
+    res.json({
+      success: true,
+      data: {
+        ...parsed,
+        category,
+        matchedGoalTitle
+      }
+    });
   } catch (err) {
     if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     res.status(500).json({ success: false, error: err.message });
