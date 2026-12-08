@@ -25,20 +25,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 let db = null;
 
-// บันทึกฐานข้อมูลลงไฟล์
 function saveDB() {
   if (!db) return;
   const data = db.export();
   fs.writeFileSync(dbPath, Buffer.from(data));
 }
 
-// เริ่มต้นฐานข้อมูล sql.js (รองรับ Serverless)
 async function getDB() {
   if (db) return db;
 
-const SQL = await initSqlJs({
-  locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${file}`
-});
+  const SQL = await initSqlJs({
+    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${file}`
+  });
 
   if (fs.existsSync(dbPath)) {
     const fileBuffer = fs.readFileSync(dbPath);
@@ -71,7 +69,6 @@ const SQL = await initSqlJs({
   return db;
 }
 
-// ฟังก์ชันช่วยดึงข้อมูล 1 แถว
 function queryOne(database, sql, params = []) {
   const stmt = database.prepare(sql);
   stmt.bind(params);
@@ -83,7 +80,6 @@ function queryOne(database, sql, params = []) {
   return row;
 }
 
-// ฟังก์ชันช่วยดึงข้อมูลหลายแถว
 function queryAll(database, sql, params = []) {
   const stmt = database.prepare(sql);
   stmt.bind(params);
@@ -95,7 +91,6 @@ function queryAll(database, sql, params = []) {
   return rows;
 }
 
-// Middleware ตรวจสอบ Token
 function auth(req, res, next) {
   const header = req.headers.authorization;
   if (!header) return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบ' });
@@ -108,7 +103,6 @@ function auth(req, res, next) {
   }
 }
 
-// สมัครสมาชิก
 app.post('/api/register', async (req, res) => {
   const { username, password, accountName } = req.body;
   if (!username || !password || !accountName) {
@@ -129,11 +123,11 @@ app.post('/api/register', async (req, res) => {
     const token = jwt.sign(newUser, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: newUser });
   } catch (err) {
-    res.status(500).json({ error: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
+    console.error(err);
+    res.status(500).json({ error: 'เกิดข้อผิดพลาด: ' + err.message });
   }
 });
 
-// เข้าสู่ระบบ
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
   try {
@@ -146,11 +140,10 @@ app.post('/api/login', async (req, res) => {
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: payload });
   } catch (err) {
-    res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+    res.status(500).json({ error: 'เกิดข้อผิดพลาด: ' + err.message });
   }
 });
 
-// ดึงรายการทั้งหมด
 app.get('/api/transactions', auth, async (req, res) => {
   try {
     const database = await getDB();
@@ -161,7 +154,6 @@ app.get('/api/transactions', auth, async (req, res) => {
   }
 });
 
-// เพิ่มรายการเงินสด
 app.post('/api/transactions', auth, async (req, res) => {
   const { date, amount, type, sender, receiver, category, note, transRef } = req.body;
   try {
@@ -177,7 +169,6 @@ app.post('/api/transactions', auth, async (req, res) => {
   }
 });
 
-// แก้ไขหมวดหมู่
 app.put('/api/transactions/:id', auth, async (req, res) => {
   try {
     const database = await getDB();
@@ -189,7 +180,6 @@ app.put('/api/transactions/:id', auth, async (req, res) => {
   }
 });
 
-// ลบรายการ
 app.delete('/api/transactions/:id', auth, async (req, res) => {
   try {
     const database = await getDB();
@@ -201,7 +191,6 @@ app.delete('/api/transactions/:id', auth, async (req, res) => {
   }
 });
 
-// สแกนสลิปด้วย Gemini REST API
 app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูปภาพ' });
 
