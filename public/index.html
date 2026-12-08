@@ -78,7 +78,7 @@
 
         <div id="accountNameGroup" class="hidden">
           <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อจริง ในสลิปธนาคาร *</label>
-          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อนุทิน (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
         </div>
 
         <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
@@ -757,15 +757,32 @@
         desc: `ยอดเงิน ฿${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} จะถูกลบออกจากประวัติ`,
         confirmText: 'ลบรายการ',
         onConfirm: async () => {
+          // 1. หากเป็นรายการออมเงินเป้าหมาย ให้หักยอดเงินสะสมในเป้าหมายนั้นคืนด้วย
+          if (targetTx && targetTx.category === 'ออมเงินเป้าหมาย') {
+            const matchedGoal = allGoals.find(g => (targetTx.note || '').includes(`"${g.title}"`));
+            if (matchedGoal) {
+              matchedGoal.savedAmount = Math.max(0, (parseFloat(matchedGoal.savedAmount) || 0) - amount);
+            }
+          }
+
+          // 2. ลบรายการออกจากฝั่ง Server และอัปเดตข้อมูลล่าสุด
           try {
-            await fetch('/api/transactions/' + id, {
+            const res = await fetch('/api/transactions/' + id, {
               method: 'DELETE',
               headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
             });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.transactions) allTransactions = data.transactions;
+              if (data.goals && data.goals.length > 0) allGoals = data.goals;
+            }
           } catch (e) {}
+
+          // 3. ลบออกจากหน้าเว็บและบันทึกทับ LocalStorage
           allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
           saveLocalBackup();
           renderDashboard();
+          renderGoals();
         }
       });
     }
