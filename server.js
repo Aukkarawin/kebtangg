@@ -231,10 +231,24 @@ app.put('/api/transactions/:id', auth, async (req, res) => {
 app.delete('/api/transactions/:id', auth, async (req, res) => {
   try {
     const database = await getDB();
-    database.run('DELETE FROM transactions WHERE id = ? AND userId = ?', [Number(req.params.id), req.user.id]);
+    const txId = Number(req.params.id);
+    const targetTx = queryOne(database, 'SELECT * FROM transactions WHERE id = ? AND userId = ?', [txId, req.user.id]);
+
+    // หากลบรายการที่เป็นการออมเข้าเป้าหมาย ให้หักยอดเงินในเป้าหมายนั้นคืนด้วย
+    if (targetTx && targetTx.category === 'ออมเงินเป้าหมาย') {
+      const userGoals = queryAll(database, 'SELECT * FROM goals WHERE userId = ?', [req.user.id]);
+      const matchedGoal = userGoals.find(g => (targetTx.note || '').includes(`"${g.title}"`));
+      if (matchedGoal) {
+        const newSaved = Math.max(0, (parseFloat(matchedGoal.savedAmount) || 0) - (parseFloat(targetTx.amount) || 0));
+        database.run('UPDATE goals SET savedAmount = ? WHERE id = ? AND userId = ?', [newSaved, matchedGoal.id, req.user.id]);
+      }
+    }
+
+    database.run('DELETE FROM transactions WHERE id = ? AND userId = ?', [txId, req.user.id]);
     saveDB();
     const rows = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
-    res.json({ success: true, transactions: rows });
+    const goals = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, transactions: rows, goals });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถลบรายการได้' });
   }
