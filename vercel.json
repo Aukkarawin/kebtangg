@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "cleanUrls": true,
   "builds": [
     {
       "src": "server.js",
@@ -13,12 +12,8 @@
       "dest": "server.js"
     },
     {
-      "src": "/(.*\\.(png|jpg|jpeg|svg|ico|css|js))",
-      "dest": "public/$1"
-    },
-    {
       "src": "/(.*)",
-      "dest": "public/index.html"
+      "dest": "public/$1"
     }
   ]
 }
