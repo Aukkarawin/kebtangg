@@ -271,7 +271,7 @@ app.delete('/api/goals/:id', auth, async (req, res) => {
   }
 });
 
-// --- API สแกนสลิปด้วย Gemini (เช็กเฉพาะผู้รับโอนเข้าบัญชีเรา + ตัดเข้าเป้าหมายจากบันทึกช่วยจำ) ---
+// --- API สแกนสลิปด้วย Gemini (Auto-Fallback + เช็กผู้รับ + อ่านบันทึกช่วยจำเข้าเป้าหมาย) ---
 app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูปภาพ' });
 
@@ -306,27 +306,50 @@ ${goalListText}
   "note": "สรุปรายการสั้นๆ (ถ้ามีบันทึกช่วยจำให้นำมาใส่ตรงนี้ด้วย)"
 }`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
-    const apiRes = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          role: 'user',
-          parts: [
-            { text: prompt },
-            { inlineData: { mimeType, data: imageBase64 } }
-          ]
-        }],
-        generationConfig: {
-          responseMimeType: 'application/json'
-        }
-      })
-    });
+    // รายชื่อรุ่น AI ฟรีเรียงตามความเร็ว (ถ้าตัวแรกคนใช้เยอะ จะสลับไปตัวถัดไปให้อัตโนมัติ)
+    const fallbackModels = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen'
+    ];
 
-    const data = await apiRes.json();
-    if (!apiRes.ok) {
-      throw new Error(data.error?.message || 'เกิดข้อผิดพลาดจาก Gemini API');
+    let data = null;
+    let lastError = '';
+
+    for (const modelName of fallbackModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+      const apiRes = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: imageBase64 } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      data = await apiRes.json();
+      if (apiRes.ok) {
+        lastError = '';
+        break;
+      }
+
+      lastError = data.error?.message || 'เกิดข้อผิดพลาดจาก Gemini API';
+      if (apiRes.status !== 503 && apiRes.status !== 429 && !lastError.toLowerCase().includes('high demand')) {
+        break;
+      }
+    }
+
+    if (lastError) {
+      throw new Error(lastError);
     }
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
@@ -338,7 +361,6 @@ ${goalListText}
     const memoText = (parsed.memo || parsed.note || '').trim();
     const isReceiverMe = parsed.receiver && parsed.receiver.toLowerCase().includes(accountName.toLowerCase());
 
-    // ตรวจสอบการจับคู่เป้าหมาย (เฉพาะรายการที่โอนเข้าบัญชีเราเท่านั้น ไม่ดูคนโอนให้)
     let matchedGoal = null;
     if (isReceiverMe) {
       if (parsed.matchedGoalId) {
