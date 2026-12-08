@@ -200,7 +200,7 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
     const mimeType = req.file.mimetype || 'image/jpeg';
     const accountName = req.user.accountName;
 
-    const prompt = `อ่านข้อมูลจากสลิปโอนเงินนี้และตอบกลับเป็น JSON เท่านั้น (ห้ามมี markdown หรือข้อความอื่น) ตามรูปแบบนี้:
+    const prompt = `อ่านข้อมูลจากสลิปโอนเงินนี้และตอบกลับเป็น JSON ตามรูปแบบนี้:
 {
   "date": "YYYY-MM-DD HH:mm",
   "amount": 0.00,
@@ -222,7 +222,10 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
             { text: prompt },
             { inlineData: { mimeType, data: imageBase64 } }
           ]
-        }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json'
+        }
       })
     });
 
@@ -232,7 +235,8 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
     }
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const cleanJson = rawText.replace(/```json|```/g, '').trim();
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    const cleanJson = jsonMatch ? jsonMatch[0] : '{}';
     const parsed = JSON.parse(cleanJson);
 
     const isIncome = parsed.receiver && parsed.receiver.includes(accountName);
