@@ -20,7 +20,7 @@ if (!fs.existsSync(uploadDir)) {
 const upload = multer({ dest: uploadDir });
 const JWT_SECRET = process.env.JWT_SECRET || 'matcha-secret-key-2026';
 
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 let db = null;
@@ -149,6 +149,41 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+// --- API ซิงก์ข้อมูลเมื่อ Vercel สลับ Container ---
+app.post('/api/sync', auth, async (req, res) => {
+  try {
+    const database = await getDB();
+    const { transactions = [], goals = [] } = req.body;
+
+    const currentTx = queryAll(database, 'SELECT id FROM transactions WHERE userId = ?', [req.user.id]);
+    if (currentTx.length === 0 && transactions.length > 0) {
+      for (const t of [...transactions].reverse()) {
+        database.run(
+          'INSERT INTO transactions (userId, date, amount, type, sender, receiver, category, note, transRef) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [req.user.id, t.date, t.amount, t.type, t.sender, t.receiver, t.category, t.note, t.transRef || '']
+        );
+      }
+    }
+
+    const currentGoals = queryAll(database, 'SELECT id FROM goals WHERE userId = ?', [req.user.id]);
+    if (currentGoals.length === 0 && goals.length > 0) {
+      for (const g of [...goals].reverse()) {
+        database.run(
+          'INSERT INTO goals (userId, title, targetAmount, savedAmount) VALUES (?, ?, ?, ?)',
+          [req.user.id, g.title, g.targetAmount, g.savedAmount || 0]
+        );
+      }
+    }
+
+    saveDB();
+    const updatedTx = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    const updatedGoals = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ transactions: updatedTx, goals: updatedGoals });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // --- API รายรับ-รายจ่าย ---
 app.get('/api/transactions', auth, async (req, res) => {
   try {
@@ -169,7 +204,8 @@ app.post('/api/transactions', auth, async (req, res) => {
       [req.user.id, date, amount, type, sender, receiver, category, note, transRef || '']
     );
     saveDB();
-    res.json({ success: true });
+    const rows = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, transactions: rows });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถบันทึกรายการได้' });
   }
@@ -185,7 +221,8 @@ app.put('/api/transactions/:id', auth, async (req, res) => {
       database.run('UPDATE transactions SET type = ? WHERE id = ? AND userId = ?', [req.body.type, Number(req.params.id), req.user.id]);
     }
     saveDB();
-    res.json({ success: true });
+    const rows = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, transactions: rows });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถอัปเดตรายการได้' });
   }
@@ -196,7 +233,8 @@ app.delete('/api/transactions/:id', auth, async (req, res) => {
     const database = await getDB();
     database.run('DELETE FROM transactions WHERE id = ? AND userId = ?', [Number(req.params.id), req.user.id]);
     saveDB();
-    res.json({ success: true });
+    const rows = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, transactions: rows });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถลบรายการได้' });
   }
@@ -220,7 +258,8 @@ app.post('/api/goals', auth, async (req, res) => {
     const database = await getDB();
     database.run('INSERT INTO goals (userId, title, targetAmount, savedAmount) VALUES (?, ?, ?, 0)', [req.user.id, title, parseFloat(targetAmount)]);
     saveDB();
-    res.json({ success: true });
+    const rows = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, goals: rows });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถสร้างเป้าหมายได้' });
   }
@@ -254,7 +293,9 @@ app.post('/api/goals/:id/allocate', auth, async (req, res) => {
     }
 
     saveDB();
-    res.json({ success: true });
+    const updatedTx = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    const updatedGoals = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, transactions: updatedTx, goals: updatedGoals });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถจัดสรรเงินเข้าเป้าหมายได้' });
   }
@@ -265,13 +306,14 @@ app.delete('/api/goals/:id', auth, async (req, res) => {
     const database = await getDB();
     database.run('DELETE FROM goals WHERE id = ? AND userId = ?', [Number(req.params.id), req.user.id]);
     saveDB();
-    res.json({ success: true });
+    const rows = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ success: true, goals: rows });
   } catch (err) {
     res.status(500).json({ error: 'ไม่สามารถลบเป้าหมายได้' });
   }
 });
 
-// --- API สแกนสลิปด้วย Gemini (Auto-Fallback + Retry + เช็กผู้รับ + อ่านบันทึกช่วยจำเข้าเป้าหมาย) ---
+// --- API สแกนสลิปด้วย Gemini ---
 app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูปภาพ' });
 
@@ -280,7 +322,25 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
     if (!apiKey) throw new Error('ยังไม่ได้ตั้งค่า GEMINI_API_KEY ในระบบ');
 
     const database = await getDB();
-    const userGoals = queryAll(database, 'SELECT id, title, savedAmount, targetAmount FROM goals WHERE userId = ?', [req.user.id]);
+
+    // รับรายการเป้าหมายสำรองจากหน้าเว็บเผื่อ Vercel เพิ่งเปิด Container ใหม่
+    let clientGoals = [];
+    try {
+      if (req.body.goalsBackup) clientGoals = JSON.parse(req.body.goalsBackup);
+    } catch {}
+
+    let userGoals = queryAll(database, 'SELECT id, title, savedAmount, targetAmount FROM goals WHERE userId = ?', [req.user.id]);
+    if (userGoals.length === 0 && clientGoals.length > 0) {
+      for (const g of [...clientGoals].reverse()) {
+        database.run(
+          'INSERT INTO goals (userId, title, targetAmount, savedAmount) VALUES (?, ?, ?, ?)',
+          [req.user.id, g.title, g.targetAmount, g.savedAmount || 0]
+        );
+      }
+      saveDB();
+      userGoals = queryAll(database, 'SELECT id, title, savedAmount, targetAmount FROM goals WHERE userId = ?', [req.user.id]);
+    }
+
     const goalListText = userGoals.length
       ? userGoals.map(g => `- ID:${g.id} ชื่อเป้าหมาย "${g.title}"`).join('\n')
       : 'ไม่มีเป้าหมาย';
@@ -306,7 +366,6 @@ ${goalListText}
   "note": "สรุปรายการสั้นๆ (ถ้ามีบันทึกช่วยจำให้นำมาใส่ตรงนี้ด้วย)"
 }`;
 
-    // รายชื่อรุ่นมาตรฐานบน Google AI Studio (รองรับรูปภาพ + สลับรุ่นและลองซ้ำอัตโนมัติ)
     const fallbackModels = [
       'gemini-3.5-flash-lite',
       'gemini-3.5-flash',
@@ -343,7 +402,7 @@ ${goalListText}
       data = await apiRes.json();
       if (apiRes.ok) {
         lastError = '';
-        break; // อ่านสลิปสำเร็จ ออกจากลูปทันที
+        break;
       }
 
       const errMsg = data.error?.message || 'เกิดข้อผิดพลาดจาก Gemini API';
@@ -399,30 +458,37 @@ ${goalListText}
       finalNote = `ออมเข้าเป้าหมาย "${matchedGoal.title}"${memoText ? ` (${memoText})` : ''}`;
     }
 
+    const finalDate = parsed.date || new Date().toISOString().slice(0, 16).replace('T', ' ');
+    const finalSender = parsed.sender || '-';
+    const finalReceiver = parsed.receiver || '-';
+    const finalRef = parsed.transRef || '';
+
     database.run(
       'INSERT INTO transactions (userId, date, amount, type, sender, receiver, category, note, transRef) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [
-        req.user.id,
-        parsed.date || new Date().toISOString().slice(0, 16).replace('T', ' '),
-        amountVal,
-        type,
-        parsed.sender || '-',
-        parsed.receiver || '-',
-        category,
-        finalNote,
-        parsed.transRef || ''
-      ]
+      [req.user.id, finalDate, amountVal, type, finalSender, finalReceiver, category, finalNote, finalRef]
     );
     saveDB();
+
+    const updatedTx = queryAll(database, 'SELECT * FROM transactions WHERE userId = ? ORDER BY id DESC', [req.user.id]);
+    const updatedGoals = queryAll(database, 'SELECT * FROM goals WHERE userId = ? ORDER BY id DESC', [req.user.id]);
 
     fs.unlinkSync(req.file.path);
     res.json({
       success: true,
       data: {
         ...parsed,
+        date: finalDate,
+        amount: amountVal,
+        type,
+        sender: finalSender,
+        receiver: finalReceiver,
         category,
+        note: finalNote,
+        transRef: finalRef,
         matchedGoalTitle
-      }
+      },
+      transactions: updatedTx,
+      goals: updatedGoals
     });
   } catch (err) {
     if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
