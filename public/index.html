@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KebTangg — บันทึกรายรับ-รายจ่ายอัจฉริยะ</title>
+  <title>KebTangg — บันทึกรายรับ-รายจ่าย & เป้าหมายการออม</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -27,9 +27,6 @@
       background-color: #538B3E;
       transform: translateY(-1px);
     }
-    .matcha-btn:active {
-      transform: translateY(0);
-    }
   </style>
 </head>
 <body class="bg-[#D5E8C8] text-[#263826] min-h-screen">
@@ -39,29 +36,9 @@
     <div class="w-full max-w-md matcha-card rounded-3xl p-8">
       <div class="text-center mb-6">
         <h1 id="authTitle" class="text-2xl font-bold text-[#263826]">เข้าสู่ระบบ</h1>
-        <p id="authSubtitle" class="text-sm text-[#587258] mt-1">จัดการรายรับ-รายจ่ายจากสลิปธนาคารอัตโนมัติ</p>
+        <p id="authSubtitle" class="text-sm text-[#587258] mt-1">จัดการรายรับ-รายจ่ายและเป้าหมายการออม</p>
       </div>
 
-      <!-- ปุ่ม Social (แสดงผลตามดีไซน์) -->
-      <div class="space-y-2.5 mb-5">
-        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
-          <span class="font-bold text-red-500">G</span> เข้าสู่ระบบด้วย Google
-        </button>
-        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
-          <span class="font-bold text-blue-600">f</span> เข้าสู่ระบบด้วย Facebook
-        </button>
-        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
-          <span class="font-bold text-green-600">LINE</span> เข้าสู่ระบบด้วย Line
-        </button>
-      </div>
-
-      <div class="relative flex py-2 items-center mb-4">
-        <div class="flex-grow border-t border-[#D8E7D0]"></div>
-        <span class="flex-shrink mx-3 text-xs text-[#6B856B]">หรือดำเนินการด้วยบัญชีของคุณ</span>
-        <div class="flex-grow border-t border-[#D8E7D0]"></div>
-      </div>
-
-      <!-- ฟอร์มหลัก (ใช้ onsubmit แทนการดักปุ่มที่ซับซ้อน เพื่อให้กดได้แน่นอน 100%) -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อผู้ใช้หรืออีเมล *</label>
@@ -72,21 +49,13 @@
           <label class="block text-xs font-medium text-[#3B523B] mb-1">รหัสผ่าน *</label>
           <div class="relative">
             <input type="password" id="passwordInput" autocomplete="new-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm pr-10" />
-            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-xs text-[#587258] hover:text-[#263826]">👁️</button>
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-xs text-[#587258]">👁️</button>
           </div>
         </div>
 
         <div id="accountNameGroup" class="hidden">
-          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อ-นามสกุล ในสลิปธนาคาร *</label>
-          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ ปิ่นทอง (ใช้แยกเงินเข้า-ออก)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
-        </div>
-
-        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#EFF7EA] border border-[#CBE2BF] text-xs">
-          <span class="flex items-center gap-2 text-[#2E5A27] font-medium">
-            <span class="w-4 h-4 rounded-full bg-[#65A34E] text-white flex items-center justify-center text-[10px]">✓</span>
-            ยืนยันความปลอดภัยเรียบร้อย
-          </span>
-          <span class="font-semibold text-[#587258] tracking-wider text-[10px]">MATCHA SECURE</span>
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อจริง ในสลิปธนาคาร *</label>
+          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
         </div>
 
         <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
@@ -103,13 +72,13 @@
     </div>
   </div>
 
-  <!-- 2. หน้าหลักบันทึกรายรับ-รายจ่าย -->
+  <!-- 2. หน้าหลักบันทึกรายรับ-รายจ่าย & เป้าหมาย -->
   <div id="dashboardSection" class="hidden max-w-6xl mx-auto p-4 md:p-6 space-y-6">
     <!-- Header -->
     <div class="matcha-card rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-[#263826] flex items-center gap-2">🍵 KebTangg <span class="text-xs font-normal px-2.5 py-0.5 rounded-full bg-[#E3F1DA] text-[#3F702E]">Matcha Edition</span></h1>
-        <p class="text-xs text-[#587258] mt-1">สวัสดีคุณ <span id="displayAccountName" class="font-semibold text-[#263826]">-</span> • ระบบแยกเงินเข้า-ออกอัตโนมัติ</p>
+        <p class="text-xs text-[#587258] mt-1">สวัสดีคุณ <span id="displayAccountName" class="font-semibold text-[#263826]">-</span> • บันทึกรายรับ-รายจ่ายและออมเงินตามเป้าหมาย</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#EAF4E4] hover:bg-[#DCECD2] text-[#2F5922] text-xs font-semibold border border-[#C3DFB5] cursor-pointer">
@@ -122,27 +91,48 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#65A34E]">
         <p class="text-xs text-[#587258]">รายรับทั้งหมด</p>
-        <h2 id="totalIncome" class="text-2xl font-bold text-[#3E7B27] mt-1">฿0.00</h2>
+        <h2 id="totalIncome" class="text-xl font-bold text-[#3E7B27] mt-1">฿0.00</h2>
       </div>
       <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#D96B52]">
-        <p class="text-xs text-[#587258]">รายจ่ายทั้งหมด</p>
-        <h2 id="totalExpense" class="text-2xl font-bold text-[#C24E35] mt-1">฿0.00</h2>
+        <p class="text-xs text-[#587258]">รายจ่าย & หักออม</p>
+        <h2 id="totalExpense" class="text-xl font-bold text-[#C24E35] mt-1">฿0.00</h2>
       </div>
       <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#3A6B5C]">
-        <p class="text-xs text-[#587258]">ยอดเงินคงเหลือสุทธิ</p>
-        <h2 id="netBalance" class="text-2xl font-bold text-[#263826] mt-1">฿0.00</h2>
+        <p class="text-xs text-[#587258]">รายได้คงเหลือใช้ได้จริง</p>
+        <h2 id="netBalance" class="text-xl font-bold text-[#263826] mt-1">฿0.00</h2>
       </div>
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#E6A132]">
+        <p class="text-xs text-[#587258]">ยอดเงินออมในเป้าหมายรวม</p>
+        <h2 id="totalSavedGoals" class="text-xl font-bold text-[#B87B14] mt-1">฿0.00</h2>
+      </div>
+    </div>
+
+    <!-- ส่วนเป้าหมายการออม (Savings Goals) -->
+    <div class="matcha-card rounded-2xl p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-bold text-base flex items-center gap-2">🎯 เป้าหมายการออม (หักลบจากรายได้ & อ่านบันทึกช่วยจำอัตโนมัติ)</h3>
+          <p class="text-xs text-[#587258]">ตั้งเป้าหมาย เช่น PS5 20,000 บาท เมื่อโอนเข้าบัญชีตัวเองพร้อมบันทึกช่วยจำ "PS5" ระบบจะออมเข้าเป้าหมายให้อัตโนมัติ</p>
+        </div>
+        <!-- ฟอร์มสร้างเป้าหมายใหม่ -->
+        <form onsubmit="handleCreateGoal(event)" class="flex flex-wrap items-center gap-2 text-xs">
+          <input type="text" id="goalTitleInput" required placeholder="ชื่อเป้าหมาย (เช่น PS5)" class="px-3 py-2 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] w-44" />
+          <input type="number" id="goalTargetInput" required min="1" step="0.01" placeholder="ยอดเป้าหมาย (บาท)" class="px-3 py-2 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] w-36" />
+          <button type="submit" class="px-4 py-2 rounded-xl matcha-btn font-semibold cursor-pointer">+ สร้างเป้าหมาย</button>
+        </form>
+      </div>
+
+      <div id="goalsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
 
     <!-- Scan Slip & Manual Add -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- สแกนสลิปด้วย AI -->
       <div class="matcha-card rounded-2xl p-6">
         <h3 class="font-bold text-base mb-1">📸 สแกนสลิปโอนเงินอัตโนมัติ (AI)</h3>
-        <p class="text-xs text-[#587258] mb-4">อัปโหลดรูปสลิปธนาคาร ระบบจะอ่านยอดเงิน วันเวลา และแยกประเภทให้อัตโนมัติ</p>
+        <p class="text-xs text-[#587258] mb-4">อัปโหลดรูปสลิปธนาคาร ระบบจะเช็กชื่อผู้รับและอ่านบันทึกช่วยจำให้อัตโนมัติ</p>
 
         <div class="border-2 border-dashed border-[#B7D6A7] rounded-2xl p-6 text-center bg-[#F6FBF3]">
           <input type="file" id="slipFileInput" accept="image/*" class="hidden" onchange="handleSlipUpload(event)" />
@@ -155,10 +145,9 @@
         </div>
       </div>
 
-      <!-- บันทึกรายการเงินสดด้วยตนเอง -->
       <div class="matcha-card rounded-2xl p-6">
         <h3 class="font-bold text-base mb-1">✍️ บันทึกรายการด้วยตนเอง</h3>
-        <p class="text-xs text-[#587258] mb-4">เพิ่มรายการเงินสดหรือรายการที่ไม่มีสลิป</p>
+        <p class="text-xs text-[#587258] mb-4">เพิ่มรายการรายรับหรือรายจ่ายเงินสด</p>
 
         <form onsubmit="handleManualAdd(event)" class="grid grid-cols-2 gap-3 text-xs">
           <div>
@@ -198,7 +187,7 @@
     <!-- Chart & Transactions -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="matcha-card rounded-2xl p-6">
-        <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่ายตามหมวดหมู่</h3>
+        <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่าย & การออม</h3>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
         </div>
@@ -206,7 +195,7 @@
 
       <div class="matcha-card rounded-2xl p-6 lg:col-span-2 overflow-x-auto">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-bold text-base">📋 ประวัติรายการล่าสุด</h3>
+          <h3 class="font-bold text-base">📋 ประวัติรายการล่าสุด <span class="text-[11px] font-normal text-[#6B856B]">(คลิกที่ยอดเงินเพื่อสลับรายรับ/รายจ่ายได้)</span></h3>
           <span id="txCount" class="text-xs text-[#587258]">0 รายการ</span>
         </div>
         <table class="w-full text-left border-collapse text-xs">
@@ -229,8 +218,9 @@
     let isRegisterMode = false;
     let expenseChartInstance = null;
     let allTransactions = [];
+    let allGoals = [];
+    let currentNetBalance = 0;
 
-    // ตรวจสอบการล็อกอินเมื่อเปิดหน้าเว็บ
     window.addEventListener('DOMContentLoaded', () => {
       const token = localStorage.getItem('kebtangg_token');
       const user = JSON.parse(localStorage.getItem('kebtangg_user') || 'null');
@@ -246,28 +236,11 @@
 
     function toggleAuthMode() {
       isRegisterMode = !isRegisterMode;
-      const title = document.getElementById('authTitle');
-      const subtitle = document.getElementById('authSubtitle');
-      const accGroup = document.getElementById('accountNameGroup');
-      const submitBtn = document.getElementById('submitAuthBtn');
-      const promptText = document.getElementById('togglePromptText');
-      const toggleBtn = document.getElementById('toggleModeBtn');
-
-      if (isRegisterMode) {
-        title.textContent = 'สมัครสมาชิกใหม่';
-        subtitle.textContent = 'สร้างบัญชีเพื่อเริ่มบันทึกรายรับ-รายจ่ายอัตโนมัติ';
-        accGroup.classList.remove('hidden');
-        submitBtn.textContent = 'สมัครสมาชิก';
-        promptText.textContent = 'มีบัญชีอยู่แล้ว?';
-        toggleBtn.textContent = 'เข้าสู่ระบบ';
-      } else {
-        title.textContent = 'เข้าสู่ระบบ';
-        subtitle.textContent = 'จัดการรายรับ-รายจ่ายจากสลิปธนาคารอัตโนมัติ';
-        accGroup.classList.add('hidden');
-        submitBtn.textContent = 'เข้าสู่ระบบ';
-        promptText.textContent = 'ยังไม่มีบัญชีใช่ไหม?';
-        toggleBtn.textContent = 'สมัครสมาชิกใหม่';
-      }
+      document.getElementById('authTitle').textContent = isRegisterMode ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+      document.getElementById('accountNameGroup').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('submitAuthBtn').textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('togglePromptText').textContent = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชีใช่ไหม?';
+      document.getElementById('toggleModeBtn').textContent = isRegisterMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิกใหม่';
     }
 
     async function handleAuthSubmit(e) {
@@ -277,14 +250,8 @@
       const accountName = document.getElementById('accountNameInput').value.trim();
       const submitBtn = document.getElementById('submitAuthBtn');
 
-      if (!username || !password) {
-        alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
-        return;
-      }
-      if (isRegisterMode && !accountName) {
-        alert('กรุณากรอกชื่อ-นามสกุล ในสลิปธนาคาร');
-        return;
-      }
+      if (!username || !password) return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+      if (isRegisterMode && !accountName) return alert('กรุณากรอกชื่อจริงในสลิปธนาคาร');
 
       const originalText = submitBtn.textContent;
       submitBtn.textContent = 'กำลังดำเนินการ...';
@@ -292,25 +259,22 @@
       try {
         const endpoint = isRegisterMode ? '/api/register' : '/api/login';
         const payload = isRegisterMode ? { username, password, accountName } : { username, password };
-
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-
         if (!res.ok) {
-          alert(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+          alert(data.error || 'เกิดข้อผิดพลาด');
           submitBtn.textContent = originalText;
           return;
         }
-
         localStorage.setItem('kebtangg_token', data.token);
         localStorage.setItem('kebtangg_user', JSON.stringify(data.user));
         showDashboard(data.user);
       } catch (err) {
-        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้: ' + err.message);
+        alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: ' + err.message);
       } finally {
         submitBtn.textContent = originalText;
       }
@@ -320,7 +284,7 @@
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
-      loadTransactions();
+      refreshAllData();
     }
 
     function logout() {
@@ -329,18 +293,26 @@
       location.reload();
     }
 
+    async function refreshAllData() {
+      await Promise.all([loadTransactions(), loadGoals()]);
+    }
+
     async function loadTransactions() {
       const token = localStorage.getItem('kebtangg_token');
-      try {
-        const res = await fetch('/api/transactions', {
-          headers: { 'Authorization': 'Bearer ' + token }
-        });
-        if (res.status === 401) return logout();
+      const res = await fetch('/api/transactions', { headers: { 'Authorization': 'Bearer ' + token } });
+      if (res.status === 401) return logout();
+      const json = await res.json();
+      allTransactions = json.data || [];
+      renderDashboard();
+    }
+
+    async function loadGoals() {
+      const token = localStorage.getItem('kebtangg_token');
+      const res = await fetch('/api/goals', { headers: { 'Authorization': 'Bearer ' + token } });
+      if (res.ok) {
         const json = await res.json();
-        allTransactions = json.data || [];
-        renderDashboard();
-      } catch (err) {
-        console.error(err);
+        allGoals = json.data || [];
+        renderGoals();
       }
     }
 
@@ -370,12 +342,14 @@
           </td>
           <td class="py-3 px-2">
             <select onchange="updateCategory(${tx.id}, this.value)" class="px-2 py-1 rounded-lg border border-[#D4E4CC] bg-white text-[11px]">
-              ${['อาหาร', 'เดินทาง', 'ช้อปปิ้ง', 'บิล/ค่าน้ำไฟ', 'โอนเงิน', 'เงินเดือน/รายรับ', 'อื่นๆ']
+              ${['อาหาร', 'เดินทาง', 'ช้อปปิ้ง', 'บิล/ค่าน้ำไฟ', 'โอนเงิน', 'เงินเดือน/รายรับ', 'ออมเงินเป้าหมาย', 'อื่นๆ']
                 .map(c => `<option value="${c}" ${tx.category === c ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
           </td>
-          <td class="py-3 px-2 text-right font-bold ${tx.type === 'income' ? 'text-[#3E7B27]' : 'text-[#C24E35]'}">
-            ${tx.type === 'income' ? '+' : '-'}฿${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          <td class="py-3 px-2 text-right font-bold">
+            <button onclick="toggleTxType(${tx.id}, '${tx.type}')" title="คลิกเพื่อสลับรายรับ/รายจ่าย" class="cursor-pointer hover:underline ${tx.type === 'income' ? 'text-[#3E7B27]' : 'text-[#C24E35]'}">
+              ${tx.type === 'income' ? '+' : '-'}฿${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </button>
           </td>
           <td class="py-3 px-2 text-center">
             <button onclick="deleteTx(${tx.id})" class="text-red-400 hover:text-red-600 px-2 py-1 cursor-pointer">ลบ</button>
@@ -384,45 +358,142 @@
         tbody.appendChild(tr);
       });
 
+      currentNetBalance = income - expense;
       document.getElementById('totalIncome').textContent = '฿' + income.toLocaleString('th-TH', { minimumFractionDigits: 2 });
       document.getElementById('totalExpense').textContent = '฿' + expense.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      document.getElementById('netBalance').textContent = '฿' + (income - expense).toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      document.getElementById('netBalance').textContent = '฿' + currentNetBalance.toLocaleString('th-TH', { minimumFractionDigits: 2 });
       document.getElementById('txCount').textContent = allTransactions.length + ' รายการ';
 
       renderChart(categoryTotals);
     }
 
+    function renderGoals() {
+      const container = document.getElementById('goalsContainer');
+      container.innerHTML = '';
+      let totalSaved = 0;
+
+      if (!allGoals.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#6B856B] bg-[#F7FBF4] rounded-xl border border-dashed border-[#C6DFB8]">ยังไม่มีเป้าหมายการออม ลองตั้งเป้าหมายแรกด้านบนได้เลย (เช่น PS5 20,000 บาท)</div>`;
+      }
+
+      allGoals.forEach(g => {
+        const target = parseFloat(g.targetAmount) || 1;
+        const saved = parseFloat(g.savedAmount) || 0;
+        totalSaved += saved;
+        const remaining = Math.max(0, target - saved);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const isDone = saved >= target;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-[#C6DFB8] bg-[#F8FCF6] flex flex-col justify-between space-y-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-sm text-[#263826]">${isDone ? '🎉' : '🎯'} ${g.title}</h4>
+              <button onclick="deleteGoal(${g.id})" class="text-[11px] text-red-400 hover:text-red-600 cursor-pointer">ลบ</button>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between text-xs">
+              <span class="font-bold text-[#3E7B27]">เก็บแล้ว ฿${saved.toLocaleString('th-TH')}</span>
+              <span class="text-[#587258]">เป้า ฿${target.toLocaleString('th-TH')}</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#E0EED8] rounded-full overflow-hidden mt-1.5">
+              <div class="h-full bg-[#65A34E] transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-[#587258] mt-1">
+              <span>คืบหน้า ${pct}%</span>
+              <span>${isDone ? 'ครบเป้าหมายแล้ว!' : 'ขาดอีก ฿' + remaining.toLocaleString('th-TH')}</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[#E3EFE0] flex items-center gap-1.5">
+            <input type="number" id="allocInput_${g.id}" placeholder="ระบุยอดหัก (บาท)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#C6DFB8] bg-white text-xs" />
+            <button onclick="allocateToGoal(${g.id})" class="whitespace-nowrap px-3 py-1.5 rounded-lg matcha-btn text-xs font-semibold cursor-pointer">
+              หักรายได้ออม
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('totalSavedGoals').textContent = '฿' + totalSaved.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+    }
+
+    async function handleCreateGoal(e) {
+      e.preventDefault();
+      const title = document.getElementById('goalTitleInput').value.trim();
+      const targetAmount = parseFloat(document.getElementById('goalTargetInput').value);
+      if (!title || !targetAmount) return;
+
+      const res = await fetch('/api/goals', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
+        },
+        body: JSON.stringify({ title, targetAmount })
+      });
+      if (res.ok) {
+        document.getElementById('goalTitleInput').value = '';
+        document.getElementById('goalTargetInput').value = '';
+        loadGoals();
+      }
+    }
+
+    async function allocateToGoal(goalId) {
+      const input = document.getElementById('allocInput_' + goalId);
+      const amount = parseFloat(input.value);
+      if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินที่ต้องการหักจากรายได้มาออม');
+      if (amount > currentNetBalance) {
+        if (!confirm(`ยอดรายได้คงเหลือปัจจุบันมี ฿${currentNetBalance.toLocaleString('th-TH')} ซึ่งน้อยกว่ายอดที่จะหัก (฿${amount.toLocaleString('th-TH')}) ยืนยันที่จะหักออมต่อหรือไม่?`)) {
+          return;
+        }
+      }
+
+      const res = await fetch(`/api/goals/${goalId}/allocate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
+        },
+        body: JSON.stringify({ amount, deductFromIncome: true })
+      });
+      if (res.ok) {
+        input.value = '';
+        refreshAllData();
+      }
+    }
+
+    async function deleteGoal(goalId) {
+      if (!confirm('ต้องการลบเป้าหมายนี้ใช่ไหม?')) return;
+      await fetch('/api/goals/' + goalId, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+      });
+      loadGoals();
+    }
+
     function renderChart(categoryTotals) {
       const ctx = document.getElementById('expenseChart').getContext('2d');
       if (expenseChartInstance) expenseChartInstance.destroy();
-
       const labels = Object.keys(categoryTotals);
       const values = Object.values(categoryTotals);
-
       expenseChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
           labels: labels.length ? labels : ['ยังไม่มีรายจ่าย'],
           datasets: [{
             data: values.length ? values : [1],
-            backgroundColor: values.length
-              ? ['#65A34E', '#8FC477', '#E08E6D', '#F2C166', '#5B9A8B', '#9BB8CD', '#B5C99A']
-              : ['#E5EFE0'],
+            backgroundColor: values.length ? ['#65A34E', '#8FC477', '#E08E6D', '#F2C166', '#5B9A8B', '#9BB8CD', '#B5C99A'] : ['#E5EFE0'],
             borderWidth: 0
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } } }
       });
     }
 
     async function handleSlipUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-
       const status = document.getElementById('scanStatus');
       status.classList.remove('hidden');
       status.textContent = '⏳ กำลังให้ AI อ่านข้อมูลจากสลิป...';
@@ -439,8 +510,12 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'สแกนสลิปไม่สำเร็จ');
 
-        status.textContent = `✅ บันทึกสำเร็จ: ${data.data.amount} บาท (${data.data.category})`;
-        loadTransactions();
+        if (data.data.matchedGoalTitle) {
+          status.textContent = `🎯 พบคำว่า "${data.data.memo || data.data.matchedGoalTitle}"! ออมเข้าเป้าหมาย "${data.data.matchedGoalTitle}" +${data.data.amount} บาท เรียบร้อย!`;
+        } else {
+          status.textContent = `✅ บันทึกสำเร็จ: ${data.data.amount} บาท (${data.data.category})`;
+        }
+        refreshAllData();
       } catch (err) {
         status.textContent = '❌ ' + err.message;
       } finally {
@@ -456,47 +531,46 @@
       const category = document.getElementById('manualCategory').value;
       const note = document.getElementById('manualNote').value.trim();
       const now = new Date();
-      const dateStr = now.getFullYear() + '-' +
-        String(now.getMonth() + 1).padStart(2, '0') + '-' +
-        String(now.getDate()).padStart(2, '0') + ' ' +
-        String(now.getHours()).padStart(2, '0') + ':' +
-        String(now.getMinutes()).padStart(2, '0');
+      const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
-      try {
-        const res = await fetch('/api/transactions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
-          },
-          body: JSON.stringify({
-            date: dateStr,
-            amount,
-            type,
-            sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
-            receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
-            category,
-            note: note || category
-          })
-        });
-        if (res.ok) {
-          document.getElementById('manualAmount').value = '';
-          document.getElementById('manualNote').value = '';
-          loadTransactions();
-        }
-      } catch (err) {
-        alert('บันทึกไม่สำเร็จ');
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
+        },
+        body: JSON.stringify({
+          date: dateStr,
+          amount,
+          type,
+          sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
+          receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
+          category,
+          note: note || category
+        })
+      });
+      if (res.ok) {
+        document.getElementById('manualAmount').value = '';
+        document.getElementById('manualNote').value = '';
+        loadTransactions();
       }
     }
 
     async function updateCategory(id, category) {
       await fetch('/api/transactions/' + id, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
         body: JSON.stringify({ category })
+      });
+      loadTransactions();
+    }
+
+    async function toggleTxType(id, currentType) {
+      const newType = currentType === 'income' ? 'expense' : 'income';
+      await fetch('/api/transactions/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
+        body: JSON.stringify({ type: newType })
       });
       loadTransactions();
     }
@@ -512,18 +586,11 @@
 
     function exportCSV() {
       if (!allTransactions.length) return alert('ยังไม่มีข้อมูลสำหรับ Export');
-      const headers = ['วันที่', 'ประเภท', 'จำนวนเงิน', 'ผู้โอน', 'ผู้รับ', 'หมวดหมู่', 'บันทึก', 'รหัสอ้างอิง'];
+      const headers = ['วันที่', 'ประเภท', 'จำนวนเงิน', 'ผู้โอน', 'ผู้รับ', 'หมวดหมู่', 'บันทึก'];
       const rows = allTransactions.map(t => [
-        `"${t.date}"`,
-        `"${t.type === 'income' ? 'รายรับ' : 'รายจ่าย'}"`,
-        t.amount,
-        `"${t.sender}"`,
-        `"${t.receiver}"`,
-        `"${t.category}"`,
-        `"${t.note}"`,
-        `"${t.transRef || ''}"`
+        `"${t.date}"`, `"${t.type === 'income' ? 'รายรับ' : 'รายจ่าย'}"`, t.amount,
+        `"${t.sender}"`, `"${t.receiver}"`, `"${t.category}"`, `"${t.note}"`
       ].join(','));
-
       const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
