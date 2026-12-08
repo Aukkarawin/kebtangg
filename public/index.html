@@ -249,7 +249,6 @@
     let currentNetBalance = 0;
     let pendingConfirmCallback = null;
 
-    // ฟังก์ชันเปิด/ปิด Minimal Modal
     function openConfirmModal({ title, desc, confirmText = 'ลบรายการ', onConfirm }) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalDesc').textContent = desc;
@@ -418,8 +417,6 @@
           categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
         }
 
-        const labelText = (tx.note || (tx.type === 'income' ? 'รับโอนจาก ' + tx.sender : 'โอนไป ' + tx.receiver)).replace(/'/g, "\\'");
-
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#F7FBF4]';
         tr.innerHTML = `
@@ -435,12 +432,12 @@
             </select>
           </td>
           <td class="py-3 px-2 text-right font-bold">
-            <button onclick="toggleTxType(${tx.id}, '${tx.type}')" title="คลิกเพื่อสลับรายรับ/รายจ่าย" class="cursor-pointer hover:underline ${tx.type === 'income' ? 'text-[#3E7B27]' : 'text-[#C24E35]'}">
+            <button type="button" onclick="toggleTxType(${tx.id}, '${tx.type}')" title="คลิกเพื่อสลับรายรับ/รายจ่าย" class="cursor-pointer hover:underline ${tx.type === 'income' ? 'text-[#3E7B27]' : 'text-[#C24E35]'}">
               ${tx.type === 'income' ? '+' : '-'}฿${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
             </button>
           </td>
           <td class="py-3 px-2 text-center">
-            <button onclick="deleteTx(${tx.id}, '${labelText}', ${amt})" class="text-[#8FA88F] hover:text-[#D96B52] px-2 py-1 rounded-lg hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
+            <button type="button" onclick="deleteTx(${tx.id})" class="text-[#8FA88F] hover:text-[#D96B52] px-2 py-1 rounded-lg hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -471,7 +468,6 @@
         const remaining = Math.max(0, target - saved);
         const pct = Math.min(100, Math.round((saved / target) * 100));
         const isDone = saved >= target;
-        const safeTitle = (g.title || '').replace(/'/g, "\\'");
 
         const card = document.createElement('div');
         card.className = 'p-4 rounded-2xl border border-[#C6DFB8] bg-[#F8FCF6] flex flex-col justify-between space-y-3';
@@ -479,7 +475,7 @@
           <div>
             <div class="flex items-start justify-between gap-2">
               <h4 class="font-bold text-sm text-[#263826]">${isDone ? '🎉' : '🎯'} ${g.title}</h4>
-              <button onclick="deleteGoal(${g.id}, '${safeTitle}')" class="text-[11px] text-[#8FA88F] hover:text-[#D96B52] px-1.5 py-0.5 rounded-md hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
+              <button type="button" onclick="deleteGoal(${g.id})" class="text-[11px] text-[#8FA88F] hover:text-[#D96B52] px-1.5 py-0.5 rounded-md hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
             </div>
             <div class="mt-2 flex items-baseline justify-between text-xs">
               <span class="font-bold text-[#3E7B27]">เก็บแล้ว ฿${saved.toLocaleString('th-TH')}</span>
@@ -496,7 +492,7 @@
 
           <div class="pt-2 border-t border-[#E3EFE0] flex items-center gap-1.5">
             <input type="number" id="allocInput_${g.id}" placeholder="ระบุยอดหัก (บาท)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#C6DFB8] bg-white text-xs" />
-            <button onclick="allocateToGoal(${g.id})" class="whitespace-nowrap px-3 py-1.5 rounded-lg matcha-btn text-xs font-semibold cursor-pointer">
+            <button type="button" onclick="allocateToGoal(${g.id})" class="whitespace-nowrap px-3 py-1.5 rounded-lg matcha-btn text-xs font-semibold cursor-pointer">
               หักรายได้ออม
             </button>
           </div>
@@ -570,16 +566,21 @@
       await proceedAllocate();
     }
 
-    function deleteGoal(goalId, title) {
+    function deleteGoal(goalId) {
+      const targetGoal = allGoals.find(g => Number(g.id) === Number(goalId));
+      const title = targetGoal ? targetGoal.title : 'เป้าหมายนี้';
+
       openConfirmModal({
         title: `ลบเป้าหมาย "${title}"?`,
         desc: 'ยอดเงินสะสมในเป้าหมายนี้จะถูกลบออก',
         confirmText: 'ลบเป้าหมาย',
         onConfirm: async () => {
-          await fetch('/api/goals/' + goalId, {
-            method: 'DELETE',
-            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
-          });
+          try {
+            await fetch('/api/goals/' + goalId, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+            });
+          } catch (e) {}
           allGoals = allGoals.filter(g => Number(g.id) !== Number(goalId));
           saveLocalBackup();
           renderGoals();
@@ -715,16 +716,24 @@
       renderDashboard();
     }
 
-    function deleteTx(id, label = 'รายการนี้', amount = 0) {
+    function deleteTx(id) {
+      const targetTx = allTransactions.find(t => Number(t.id) === Number(id));
+      const label = targetTx
+        ? (targetTx.note || (targetTx.type === 'income' ? 'รับโอนจาก ' + targetTx.sender : 'โอนไป ' + targetTx.receiver))
+        : 'รายการนี้';
+      const amount = targetTx ? (parseFloat(targetTx.amount) || 0) : 0;
+
       openConfirmModal({
         title: `ลบ "${label}"?`,
-        desc: `ยอดเงิน ฿${Number(amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} จะถูกลบออกจากประวัติ`,
+        desc: `ยอดเงิน ฿${amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} จะถูกลบออกจากประวัติ`,
         confirmText: 'ลบรายการ',
         onConfirm: async () => {
-          await fetch('/api/transactions/' + id, {
-            method: 'DELETE',
-            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
-          });
+          try {
+            await fetch('/api/transactions/' + id, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+            });
+          } catch (e) {}
           allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
           saveLocalBackup();
           renderDashboard();
