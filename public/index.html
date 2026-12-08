@@ -1,256 +1,225 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เข้าสู่ระบบ - บันทึกรายรับ-รายจ่ายจากสลิป</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KebTangg — บันทึกรายรับ-รายจ่ายอัจฉริยะ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Prompt', sans-serif;
+      background-color: #D5E8C8;
+      color: #263826;
     }
-    /* เอฟเฟกต์ขอบเรืองแสงโทนชาเขียวอ่อน */
-    .matcha-glow-btn {
-      box-shadow: 0 0 12px rgba(101, 163, 13, 0.25);
-      transition: all 0.25s ease;
+    .matcha-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #C6DFB8;
+      box-shadow: 0 10px 25px -5px rgba(74, 124, 54, 0.12);
     }
-    .matcha-glow-btn:hover {
-      box-shadow: 0 0 18px rgba(101, 163, 13, 0.5);
+    .matcha-btn {
+      background-color: #65A34E;
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .matcha-btn:hover {
+      background-color: #538B3E;
       transform: translateY(-1px);
     }
-    .matcha-primary-btn {
-      box-shadow: 0 4px 15px rgba(101, 163, 13, 0.35);
-      transition: all 0.25s ease;
-    }
-    .matcha-primary-btn:hover {
-      box-shadow: 0 6px 22px rgba(101, 163, 13, 0.55);
-      transform: translateY(-1px);
+    .matcha-btn:active {
+      transform: translateY(0);
     }
   </style>
 </head>
 <body class="bg-[#D5E8C8] text-[#263826] min-h-screen">
 
-  <!-- ==================== 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก (ธีมชาเขียวอ่อน) ==================== -->
-  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#D8EBC9] via-[#CCE4BD] to-[#BCE0B2]">
-    <div class="w-full max-w-[440px] bg-[#FAFDF9]/95 backdrop-blur-md border-2 border-[#B7D6B7] rounded-3xl p-8 shadow-xl">
-      
-      <!-- หัวข้อ -->
-      <h1 id="authTitle" class="text-3xl font-bold text-center text-[#2D4A2D] mb-7 tracking-wide">
-        เข้าสู่ระบบ
-      </h1>
+  <!-- 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก -->
+  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#D8F0C9] via-[#CCE4BD] to-[#BCE0B2]">
+    <div class="w-full max-w-md matcha-card rounded-3xl p-8">
+      <div class="text-center mb-6">
+        <h1 id="authTitle" class="text-2xl font-bold text-[#263826]">เข้าสู่ระบบ</h1>
+        <p id="authSubtitle" class="text-sm text-[#587258] mt-1">จัดการรายรับ-รายจ่ายจากสลิปธนาคารอัตโนมัติ</p>
+      </div>
 
-      <!-- ปุ่ม Social Login ขอบเรืองแสงโทนชาเขียว -->
-      <div class="space-y-3.5 mb-5">
-        <button type="button" onclick="alert('ระบบรองรับการเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านด้านล่างครับ')" 
-          class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-[#8BBF8B] text-[#2D4A2D] font-medium flex items-center justify-center gap-3 matcha-glow-btn hover:bg-[#F0F7F0]">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-          </svg>
-          <span>เข้าสู่ระบบด้วย Google</span>
+      <!-- ปุ่ม Social (แสดงผลตามดีไซน์) -->
+      <div class="space-y-2.5 mb-5">
+        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
+          <span class="font-bold text-red-500">G</span> เข้าสู่ระบบด้วย Google
         </button>
-
-        <button type="button" onclick="alert('ระบบรองรับการเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านด้านล่างครับ')" 
-          class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-[#7BB388] text-[#2D4A2D] font-medium flex items-center justify-center gap-3 matcha-glow-btn hover:bg-[#F0F7F0]">
-          <svg class="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-          </svg>
-          <span>เข้าสู่ระบบด้วย Facebook</span>
+        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
+          <span class="font-bold text-blue-600">f</span> เข้าสู่ระบบด้วย Facebook
         </button>
-
-        <button type="button" onclick="alert('ระบบรองรับการเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านด้านล่างครับ')" 
-          class="w-full py-2.5 px-4 rounded-xl bg-white border-2 border-[#65A30D] text-[#2D4A2D] font-medium flex items-center justify-center gap-3 matcha-glow-btn hover:bg-[#F0F7F0]">
-          <span class="w-5 h-5 rounded-full bg-[#06C755] text-white text-[10px] font-bold flex items-center justify-center">LINE</span>
-          <span>เข้าสู่ระบบด้วย Line</span>
+        <button type="button" onclick="alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกด้วยชื่อผู้ใช้ด้านล่างครับ')" class="w-full py-2.5 px-4 border border-[#D4E4CC] rounded-xl bg-white hover:bg-[#F5FAF2] flex items-center justify-center gap-2.5 text-sm font-medium text-[#374B37]">
+          <span class="font-bold text-green-600">LINE</span> เข้าสู่ระบบด้วย Line
         </button>
       </div>
 
-      <!-- ข้อความเงื่อนไข -->
-      <p class="text-xs text-[#546E54] leading-relaxed mb-5">
-        การเข้าสู่ระบบเพื่อใช้งาน ถือว่าท่านรับทราบและยอมรับ 
-        <a href="#" class="text-[#4D7C0F] font-semibold hover:underline">เงื่อนไขการให้บริการ</a> และ 
-        <a href="#" class="text-[#4D7C0F] font-semibold hover:underline">นโยบายความเป็นส่วนตัว</a>
-      </p>
-
-      <!-- เส้นคั่นกลาง -->
-      <div class="relative flex items-center justify-center my-5">
-        <div class="border-t border-[#C6DEC6] w-full"></div>
-        <span class="bg-[#FAFDF9] px-3 text-xs text-[#6B856B] whitespace-nowrap">หรือเข้าสู่ระบบด้วย</span>
-        <div class="border-t border-[#C6DEC6] w-full"></div>
+      <div class="relative flex py-2 items-center mb-4">
+        <div class="flex-grow border-t border-[#D8E7D0]"></div>
+        <span class="flex-shrink mx-3 text-xs text-[#6B856B]">หรือดำเนินการด้วยบัญชีของคุณ</span>
+        <div class="flex-grow border-t border-[#D8E7D0]"></div>
       </div>
 
-      <!-- ฟอร์มกรอกข้อมูล -->
-      <form id="authForm" class="space-y-4">
+      <!-- ฟอร์มหลัก (ใช้ onsubmit แทนการดักปุ่มที่ซับซ้อน เพื่อให้กดได้แน่นอน 100%) -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-[#2D4A2D] mb-1.5">
-            ชื่อผู้ใช้หรืออีเมล <span class="text-[#65A30D]">*</span>
-          </label>
-          <input type="text" id="username" required placeholder="ชื่อผู้ใช้หรืออีเมล"
-            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#B7D6B7] text-[#263826] placeholder-[#94AD94] focus:outline-none focus:border-[#65A30D] focus:ring-2 focus:ring-[#65A30D]/20 transition">
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อผู้ใช้หรืออีเมล *</label>
+          <input type="text" id="usernameInput" autocomplete="off" placeholder="กรอกชื่อผู้ใช้" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-[#2D4A2D] mb-1.5">
-            รหัสผ่าน <span class="text-[#65A30D]">*</span>
-          </label>
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">รหัสผ่าน *</label>
           <div class="relative">
-            <input type="password" id="password" required placeholder="รหัสผ่าน"
-              class="w-full px-4 py-2.5 pr-11 rounded-xl bg-white border border-[#B7D6B7] text-[#263826] placeholder-[#94AD94] focus:outline-none focus:border-[#65A30D] focus:ring-2 focus:ring-[#65A30D]/20 transition">
-            <button type="button" onclick="togglePassword()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B856B] hover:text-[#2D4A2D]">
-              <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-              </svg>
-            </button>
+            <input type="password" id="passwordInput" autocomplete="new-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm pr-10" />
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-xs text-[#587258] hover:text-[#263826]">👁️</button>
           </div>
         </div>
 
-        <!-- ช่องชื่อบัญชีอ้างอิง (แสดงเฉพาะตอนสมัครสมาชิก) -->
         <div id="accountNameGroup" class="hidden">
-          <label class="block text-sm font-medium text-[#2D4A2D] mb-1.5">
-            ชื่อ-นามสกุล ในสลิปธนาคาร <span class="text-[#65A30D]">*</span>
-          </label>
-          <input type="text" id="accountName" placeholder="เช่น นายสมชาย ใจดี (ใช้แยกเงินเข้า-ออก)"
-            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#B7D6B7] text-[#263826] placeholder-[#94AD94] focus:outline-none focus:border-[#65A30D] focus:ring-2 focus:ring-[#65A30D]/20 transition">
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อ-นามสกุล ในสลิปธนาคาร *</label>
+          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ ปิ่นทอง (ใช้แยกเงินเข้า-ออก)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
         </div>
 
-        <!-- กล่องยืนยันความปลอดภัยสไตล์ Matcha -->
-        <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-[#EFF6EE] border border-[#B7D6B7]">
-          <div class="flex items-center gap-3">
-            <div class="w-6 h-6 rounded-full bg-[#65A30D] text-white flex items-center justify-center shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-              </svg>
-            </div>
-            <span class="text-sm font-medium text-[#2D4A2D]">ยืนยันความปลอดภัยเรียบร้อย</span>
-          </div>
-          <span class="text-[11px] font-semibold text-[#6B856B] tracking-wider">MATCHA SECURE</span>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#EFF7EA] border border-[#CBE2BF] text-xs">
+          <span class="flex items-center gap-2 text-[#2E5A27] font-medium">
+            <span class="w-4 h-4 rounded-full bg-[#65A34E] text-white flex items-center justify-center text-[10px]">✓</span>
+            ยืนยันความปลอดภัยเรียบร้อย
+          </span>
+          <span class="font-semibold text-[#587258] tracking-wider text-[10px]">MATCHA SECURE</span>
         </div>
 
-        <!-- ปุ่มเข้าสู่ระบบหลัก -->
-        <button type="submit" id="authSubmitBtn"
-          class="w-full py-3 rounded-xl bg-[#7CB342] hover:bg-[#689F38] border-2 border-[#558B2F] text-white font-semibold text-base tracking-wide matcha-primary-btn mt-2">
+        <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
           เข้าสู่ระบบ
         </button>
       </form>
 
-      <!-- ปุ่มสลับหน้า เข้าสู่ระบบ / สมัครสมาชิก -->
-      <div class="text-center mt-5 text-sm text-[#546E54]">
-        <span id="toggleText">ยังไม่มีบัญชีใช่ไหม?</span>
-        <button type="button" onclick="toggleAuthMode()" id="toggleBtn" class="text-[#4D7C0F] font-semibold hover:underline ml-1">
+      <div class="text-center mt-5 text-xs text-[#587258]">
+        <span id="togglePromptText">ยังไม่มีบัญชีใช่ไหม?</span>
+        <button type="button" id="toggleModeBtn" onclick="toggleAuthMode()" class="font-semibold text-[#4A8535] hover:underline ml-1 cursor-pointer">
           สมัครสมาชิกใหม่
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. หน้าหลักบันทึกรายรับ-รายจ่าย (ธีมชาเขียวอ่อน) ==================== -->
+  <!-- 2. หน้าหลักบันทึกรายรับ-รายจ่าย -->
   <div id="dashboardSection" class="hidden max-w-6xl mx-auto p-4 md:p-6 space-y-6">
     <!-- Header -->
-    <div class="bg-white/90 border border-[#C6DEC6] rounded-2xl p-4 md:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+    <div class="matcha-card rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-xl md:text-2xl font-bold text-[#2D4A2D] flex items-center gap-2">
-          🍵 บันทึกรายรับ-รายจ่ายจากสลิป
-        </h1>
-        <p class="text-sm text-[#546E54] mt-0.5">
-          ผู้ใช้: <span id="displayUser" class="font-semibold text-[#4D7C0F]"></span> | 
-          ชื่อบัญชีอ้างอิง: <span id="displayAccount" class="font-semibold text-[#2D4A2D]"></span>
-        </p>
+        <h1 class="text-2xl font-bold text-[#263826] flex items-center gap-2">🍵 KebTangg <span class="text-xs font-normal px-2.5 py-0.5 rounded-full bg-[#E3F1DA] text-[#3F702E]">Matcha Edition</span></h1>
+        <p class="text-xs text-[#587258] mt-1">สวัสดีคุณ <span id="displayAccountName" class="font-semibold text-[#263826]">-</span> • ระบบแยกเงินเข้า-ออกอัตโนมัติ</p>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#65A30D] hover:bg-[#4D7C0F] text-white text-sm font-medium shadow-sm transition">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#EAF4E4] hover:bg-[#DCECD2] text-[#2F5922] text-xs font-semibold border border-[#C3DFB5] cursor-pointer">
           📥 Export CSV
         </button>
-        <button onclick="logout()" class="px-4 py-2 rounded-xl bg-[#EFF6EE] hover:bg-[#E0EFE0] text-[#2D4A2D] border border-[#B7D6B7] text-sm font-medium transition">
+        <button type="button" onclick="logout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold border border-red-200 cursor-pointer">
           ออกจากระบบ
         </button>
       </div>
     </div>
 
-    <!-- สรุปยอดเงิน -->
+    <!-- Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white border-l-4 border-[#65A30D] rounded-2xl p-5 shadow-sm">
-        <p class="text-sm text-[#546E54]">รายรับรวม</p>
-        <p id="totalIncome" class="text-2xl md:text-3xl font-bold text-[#4D7C0F] mt-1">0.00 ฿</p>
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#65A34E]">
+        <p class="text-xs text-[#587258]">รายรับทั้งหมด</p>
+        <h2 id="totalIncome" class="text-2xl font-bold text-[#3E7B27] mt-1">฿0.00</h2>
       </div>
-      <div class="bg-white border-l-4 border-[#D97706] rounded-2xl p-5 shadow-sm">
-        <p class="text-sm text-[#546E54]">รายจ่ายรวม</p>
-        <p id="totalExpense" class="text-2xl md:text-3xl font-bold text-[#B45309] mt-1">0.00 ฿</p>
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#D96B52]">
+        <p class="text-xs text-[#587258]">รายจ่ายทั้งหมด</p>
+        <h2 id="totalExpense" class="text-2xl font-bold text-[#C24E35] mt-1">฿0.00</h2>
       </div>
-      <div class="bg-white border-l-4 border-[#2D4A2D] rounded-2xl p-5 shadow-sm">
-        <p class="text-sm text-[#546E54]">ยอดคงเหลือ</p>
-        <p id="balance" class="text-2xl md:text-3xl font-bold text-[#2D4A2D] mt-1">0.00 ฿</p>
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#3A6B5C]">
+        <p class="text-xs text-[#587258]">ยอดเงินคงเหลือสุทธิ</p>
+        <h2 id="netBalance" class="text-2xl font-bold text-[#263826] mt-1">฿0.00</h2>
       </div>
     </div>
 
-    <!-- ส่วนอัปโหลดสลิป + กราฟ -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 space-y-6">
-        <!-- กล่องอัปโหลดสลิป -->
-        <div class="bg-white border-2 border-dashed border-[#8BBF8B] rounded-2xl p-8 text-center hover:bg-[#F7FBF7] transition">
-          <input type="file" id="slipInput" accept="image/*" multiple class="hidden" onchange="handleSlipUpload(event)">
-          <button onclick="document.getElementById('slipInput').click()" class="px-6 py-3 rounded-xl bg-[#7CB342] hover:bg-[#689F38] text-white font-semibold shadow-md transition">
-            📷 เลือกรูปสลิป (เลือกพร้อมกันได้หลายใบ)
-          </button>
-          <p id="uploadStatus" class="text-sm text-[#546E54] mt-3">รองรับสลิปทุกธนาคาร ระบบ AI จะอ่านยอดเงินและแยกหมวดหมู่ให้อัตโนมัติ</p>
-        </div>
+    <!-- Scan Slip & Manual Add -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- สแกนสลิปด้วย AI -->
+      <div class="matcha-card rounded-2xl p-6">
+        <h3 class="font-bold text-base mb-1">📸 สแกนสลิปโอนเงินอัตโนมัติ (AI)</h3>
+        <p class="text-xs text-[#587258] mb-4">อัปโหลดรูปสลิปธนาคาร ระบบจะอ่านยอดเงิน วันเวลา และแยกประเภทให้อัตโนมัติ</p>
 
-        <!-- เพิ่มรายการเงินสด -->
-        <div class="bg-white border border-[#C6DEC6] rounded-2xl p-5 shadow-sm">
-          <h2 class="font-semibold text-[#2D4A2D] mb-3">✍️ เพิ่มรายการเงินสด / รายการที่ไม่มีสลิป</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-            <select id="manualType" class="px-3 py-2 rounded-xl border border-[#B7D6B7] bg-[#FAFDF9] text-sm">
+        <div class="border-2 border-dashed border-[#B7D6A7] rounded-2xl p-6 text-center bg-[#F6FBF3]">
+          <input type="file" id="slipFileInput" accept="image/*" class="hidden" onchange="handleSlipUpload(event)" />
+          <label for="slipFileInput" class="cursor-pointer inline-flex flex-col items-center">
+            <span class="text-3xl mb-2">🧾</span>
+            <span class="px-4 py-2 rounded-xl matcha-btn text-xs font-semibold">เลือกรูปสลิปโอนเงิน</span>
+            <span class="text-[11px] text-[#6B856B] mt-2">รองรับไฟล์ JPG, PNG, WEBP</span>
+          </label>
+          <p id="scanStatus" class="text-xs font-medium text-[#4A8535] mt-3 hidden"></p>
+        </div>
+      </div>
+
+      <!-- บันทึกรายการเงินสดด้วยตนเอง -->
+      <div class="matcha-card rounded-2xl p-6">
+        <h3 class="font-bold text-base mb-1">✍️ บันทึกรายการด้วยตนเอง</h3>
+        <p class="text-xs text-[#587258] mb-4">เพิ่มรายการเงินสดหรือรายการที่ไม่มีสลิป</p>
+
+        <form onsubmit="handleManualAdd(event)" class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block mb-1 font-medium">ประเภท</label>
+            <select id="manualType" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]">
               <option value="expense">รายจ่าย (-)</option>
               <option value="income">รายรับ (+)</option>
             </select>
-            <input type="number" id="manualAmount" placeholder="จำนวนเงิน" class="px-3 py-2 rounded-xl border border-[#B7D6B7] text-sm">
-            <select id="manualCategory" class="px-3 py-2 rounded-xl border border-[#B7D6B7] bg-[#FAFDF9] text-sm">
+          </div>
+          <div>
+            <label class="block mb-1 font-medium">จำนวนเงิน (บาท)</label>
+            <input type="number" step="0.01" id="manualAmount" required placeholder="0.00" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
+          </div>
+          <div>
+            <label class="block mb-1 font-medium">หมวดหมู่</label>
+            <select id="manualCategory" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]">
               <option value="อาหาร">อาหาร</option>
               <option value="เดินทาง">เดินทาง</option>
               <option value="ช้อปปิ้ง">ช้อปปิ้ง</option>
               <option value="บิล/ค่าน้ำไฟ">บิล/ค่าน้ำไฟ</option>
+              <option value="โอนเงิน">โอนเงิน</option>
               <option value="เงินเดือน/รายรับ">เงินเดือน/รายรับ</option>
               <option value="อื่นๆ">อื่นๆ</option>
             </select>
-            <input type="text" id="manualNote" placeholder="รายละเอียด" class="px-3 py-2 rounded-xl border border-[#B7D6B7] text-sm">
-            <button onclick="addManualTransaction()" class="px-4 py-2 rounded-xl bg-[#2D4A2D] hover:bg-[#1E331E] text-white font-medium text-sm transition">
-              + เพิ่ม
-            </button>
           </div>
-        </div>
-      </div>
-
-      <!-- กราฟวงกลม -->
-      <div class="bg-white border border-[#C6DEC6] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-        <h2 class="font-semibold text-[#2D4A2D] mb-2">สัดส่วนรายจ่ายตามหมวดหมู่</h2>
-        <div class="relative h-56 flex items-center justify-center">
-          <canvas id="expenseChart"></canvas>
-          <p id="noChartData" class="text-sm text-[#859E85] absolute">ยังไม่มีข้อมูลรายจ่าย</p>
-        </div>
+          <div>
+            <label class="block mb-1 font-medium">บันทึกช่วยจำ</label>
+            <input type="text" id="manualNote" placeholder="เช่น ค่ากาแฟ, เงินเดือน" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
+          </div>
+          <div class="col-span-2 mt-1">
+            <button type="submit" class="w-full py-2.5 rounded-xl matcha-btn font-semibold cursor-pointer">+ บันทึกรายการ</button>
+          </div>
+        </form>
       </div>
     </div>
 
-    <!-- ตารางประวัติรายการ -->
-    <div class="bg-white border border-[#C6DEC6] rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-4 md:p-5 border-b border-[#E2EFE2]">
-        <h2 class="font-semibold text-[#2D4A2D]">ประวัติรายการทั้งหมด (<span id="txCount">0</span> รายการ)</h2>
+    <!-- Chart & Transactions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="matcha-card rounded-2xl p-6">
+        <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่ายตามหมวดหมู่</h3>
+        <div class="relative h-60 flex items-center justify-center">
+          <canvas id="expenseChart"></canvas>
+        </div>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+
+      <div class="matcha-card rounded-2xl p-6 lg:col-span-2 overflow-x-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-base">📋 ประวัติรายการล่าสุด</h3>
+          <span id="txCount" class="text-xs text-[#587258]">0 รายการ</span>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-[#EFF6EE] text-[#2D4A2D] text-xs uppercase">
-              <th class="py-3 px-4">วันที่ / เวลา</th>
-              <th class="py-3 px-4">คู่โอน / รายละเอียด</th>
-              <th class="py-3 px-4">หมวดหมู่</th>
-              <th class="py-3 px-4 text-right">จำนวนเงิน</th>
-              <th class="py-3 px-4 text-center">ลบ</th>
+            <tr class="border-b border-[#D8E7D0] text-[#587258]">
+              <th class="py-2.5 px-2">วันเวลา</th>
+              <th class="py-2.5 px-2">รายละเอียด</th>
+              <th class="py-2.5 px-2">หมวดหมู่</th>
+              <th class="py-2.5 px-2 text-right">จำนวนเงิน</th>
+              <th class="py-2.5 px-2 text-center">จัดการ</th>
             </tr>
           </thead>
-          <tbody id="txTableBody" class="divide-y divide-[#E2EFE2] text-sm"></tbody>
+          <tbody id="txTableBody" class="divide-y divide-[#EEF5EA]"></tbody>
         </table>
       </div>
     </div>
@@ -258,139 +227,274 @@
 
   <script>
     let isRegisterMode = false;
-    let transactions = [];
-    let chartInstance = null;
+    let expenseChartInstance = null;
+    let allTransactions = [];
+
+    // ตรวจสอบการล็อกอินเมื่อเปิดหน้าเว็บ
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('kebtangg_token');
+      const user = JSON.parse(localStorage.getItem('kebtangg_user') || 'null');
+      if (token && user) {
+        showDashboard(user);
+      }
+    });
 
     function togglePassword() {
-      const pwd = document.getElementById('password');
+      const pwd = document.getElementById('passwordInput');
       pwd.type = pwd.type === 'password' ? 'text' : 'password';
     }
 
     function toggleAuthMode() {
       isRegisterMode = !isRegisterMode;
-      document.getElementById('authTitle').innerText = isRegisterMode ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
-      document.getElementById('authSubmitBtn').innerText = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-      document.getElementById('toggleText').innerText = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชีใช่ไหม?';
-      document.getElementById('toggleBtn').innerText = isRegisterMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิกใหม่';
-      document.getElementById('accountNameGroup').classList.toggle('hidden', !isRegisterMode);
-      document.getElementById('accountName').required = isRegisterMode;
+      const title = document.getElementById('authTitle');
+      const subtitle = document.getElementById('authSubtitle');
+      const accGroup = document.getElementById('accountNameGroup');
+      const submitBtn = document.getElementById('submitAuthBtn');
+      const promptText = document.getElementById('togglePromptText');
+      const toggleBtn = document.getElementById('toggleModeBtn');
+
+      if (isRegisterMode) {
+        title.textContent = 'สมัครสมาชิกใหม่';
+        subtitle.textContent = 'สร้างบัญชีเพื่อเริ่มบันทึกรายรับ-รายจ่ายอัตโนมัติ';
+        accGroup.classList.remove('hidden');
+        submitBtn.textContent = 'สมัครสมาชิก';
+        promptText.textContent = 'มีบัญชีอยู่แล้ว?';
+        toggleBtn.textContent = 'เข้าสู่ระบบ';
+      } else {
+        title.textContent = 'เข้าสู่ระบบ';
+        subtitle.textContent = 'จัดการรายรับ-รายจ่ายจากสลิปธนาคารอัตโนมัติ';
+        accGroup.classList.add('hidden');
+        submitBtn.textContent = 'เข้าสู่ระบบ';
+        promptText.textContent = 'ยังไม่มีบัญชีใช่ไหม?';
+        toggleBtn.textContent = 'สมัครสมาชิกใหม่';
+      }
     }
 
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    async function handleAuthSubmit(e) {
       e.preventDefault();
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
-      const accountName = document.getElementById('accountName').value.trim();
+      const username = document.getElementById('usernameInput').value.trim();
+      const password = document.getElementById('passwordInput').value.trim();
+      const accountName = document.getElementById('accountNameInput').value.trim();
+      const submitBtn = document.getElementById('submitAuthBtn');
 
-      const endpoint = isRegisterMode ? '/api/register' : '/api/login';
-      const payload = isRegisterMode ? { username, password, accountName } : { username, password };
+      if (!username || !password) {
+        alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+        return;
+      }
+      if (isRegisterMode && !accountName) {
+        alert('กรุณากรอกชื่อ-นามสกุล ในสลิปธนาคาร');
+        return;
+      }
+
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'กำลังดำเนินการ...';
 
       try {
+        const endpoint = isRegisterMode ? '/api/register' : '/api/login';
+        const payload = isRegisterMode ? { username, password, accountName } : { username, password };
+
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.error || 'เกิดข้อผิดพลาด');
 
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        showDashboard();
+        if (!res.ok) {
+          alert(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+          submitBtn.textContent = originalText;
+          return;
+        }
+
+        localStorage.setItem('kebtangg_token', data.token);
+        localStorage.setItem('kebtangg_user', JSON.stringify(data.user));
+        showDashboard(data.user);
       } catch (err) {
-        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้: ' + err.message);
+      } finally {
+        submitBtn.textContent = originalText;
       }
-    });
+    }
 
-    function showDashboard() {
-      const token = localStorage.getItem('token');
-      const user = JSON.parse(localStorage.getItem('user') || '{}');
-      if (!token) return;
-
+    function showDashboard(user) {
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
-      document.getElementById('displayUser').innerText = user.username;
-      document.getElementById('displayAccount').innerText = user.accountName;
+      document.getElementById('displayAccountName').textContent = user.accountName || user.username;
       loadTransactions();
     }
 
     function logout() {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      localStorage.removeItem('kebtangg_token');
+      localStorage.removeItem('kebtangg_user');
       location.reload();
     }
 
     async function loadTransactions() {
-      const res = await fetch('/api/transactions', {
-        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
-      });
-      if (res.status === 401) return logout();
-      const data = await res.json();
-      transactions = data.data || [];
-      renderUI();
-    }
-
-    async function handleSlipUpload(event) {
-      const files = event.target.files;
-      if (!files.length) return;
-      const statusEl = document.getElementById('uploadStatus');
-
-      for (let i = 0; i < files.length; i++) {
-        statusEl.innerText = `⏳ กำลังอ่านสลิปใบที่ ${i + 1} จาก ${files.length}...`;
-        const formData = new FormData();
-        formData.append('slip', files[i]);
-
-        try {
-          const res = await fetch('/api/scan-slip', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
-            body: formData
-          });
-          const result = await res.json();
-          if (!result.success) {
-            alert(result.error);
-          }
-        } catch (err) {
-          alert('เกิดข้อผิดพลาดในการอัปโหลด');
-        }
+      const token = localStorage.getItem('kebtangg_token');
+      try {
+        const res = await fetch('/api/transactions', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.status === 401) return logout();
+        const json = await res.json();
+        allTransactions = json.data || [];
+        renderDashboard();
+      } catch (err) {
+        console.error(err);
       }
-
-      statusEl.innerText = '✅ บันทึกข้อมูลลงฐานข้อมูลเรียบร้อย!';
-      event.target.value = '';
-      loadTransactions();
     }
 
-    async function addManualTransaction() {
+    function renderDashboard() {
+      let income = 0;
+      let expense = 0;
+      const categoryTotals = {};
+      const tbody = document.getElementById('txTableBody');
+      tbody.innerHTML = '';
+
+      allTransactions.forEach(tx => {
+        const amt = parseFloat(tx.amount) || 0;
+        if (tx.type === 'income') {
+          income += amt;
+        } else {
+          expense += amt;
+          categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#F7FBF4]';
+        tr.innerHTML = `
+          <td class="py-3 px-2 whitespace-nowrap text-[#587258]">${tx.date || '-'}</td>
+          <td class="py-3 px-2">
+            <div class="font-medium text-[#263826]">${tx.note || (tx.type === 'income' ? 'รับโอนจาก ' + tx.sender : 'โอนไป ' + tx.receiver)}</div>
+            <div class="text-[10px] text-[#7A947A]">${tx.sender} → ${tx.receiver}</div>
+          </td>
+          <td class="py-3 px-2">
+            <select onchange="updateCategory(${tx.id}, this.value)" class="px-2 py-1 rounded-lg border border-[#D4E4CC] bg-white text-[11px]">
+              ${['อาหาร', 'เดินทาง', 'ช้อปปิ้ง', 'บิล/ค่าน้ำไฟ', 'โอนเงิน', 'เงินเดือน/รายรับ', 'อื่นๆ']
+                .map(c => `<option value="${c}" ${tx.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-3 px-2 text-right font-bold ${tx.type === 'income' ? 'text-[#3E7B27]' : 'text-[#C24E35]'}">
+            ${tx.type === 'income' ? '+' : '-'}฿${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </td>
+          <td class="py-3 px-2 text-center">
+            <button onclick="deleteTx(${tx.id})" class="text-red-400 hover:text-red-600 px-2 py-1 cursor-pointer">ลบ</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('totalIncome').textContent = '฿' + income.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      document.getElementById('totalExpense').textContent = '฿' + expense.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      document.getElementById('netBalance').textContent = '฿' + (income - expense).toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      document.getElementById('txCount').textContent = allTransactions.length + ' รายการ';
+
+      renderChart(categoryTotals);
+    }
+
+    function renderChart(categoryTotals) {
+      const ctx = document.getElementById('expenseChart').getContext('2d');
+      if (expenseChartInstance) expenseChartInstance.destroy();
+
+      const labels = Object.keys(categoryTotals);
+      const values = Object.values(categoryTotals);
+
+      expenseChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['ยังไม่มีรายจ่าย'],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: values.length
+              ? ['#65A34E', '#8FC477', '#E08E6D', '#F2C166', '#5B9A8B', '#9BB8CD', '#B5C99A']
+              : ['#E5EFE0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } }
+        }
+      });
+    }
+
+    async function handleSlipUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const status = document.getElementById('scanStatus');
+      status.classList.remove('hidden');
+      status.textContent = '⏳ กำลังให้ AI อ่านข้อมูลจากสลิป...';
+
+      const formData = new FormData();
+      formData.append('slip', file);
+
+      try {
+        const res = await fetch('/api/scan-slip', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'สแกนสลิปไม่สำเร็จ');
+
+        status.textContent = `✅ บันทึกสำเร็จ: ${data.data.amount} บาท (${data.data.category})`;
+        loadTransactions();
+      } catch (err) {
+        status.textContent = '❌ ' + err.message;
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    async function handleManualAdd(e) {
+      e.preventDefault();
+      const user = JSON.parse(localStorage.getItem('kebtangg_user') || '{}');
       const type = document.getElementById('manualType').value;
       const amount = parseFloat(document.getElementById('manualAmount').value);
       const category = document.getElementById('manualCategory').value;
-      const note = document.getElementById('manualNote').value || '-';
-
-      if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงิน');
-
+      const note = document.getElementById('manualNote').value.trim();
       const now = new Date();
-      const date = now.toISOString().slice(0, 16).replace('T', ' ');
+      const dateStr = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + ' ' +
+        String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0');
 
-      await fetch('/api/transactions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('token')
-        },
-        body: JSON.stringify({ date, amount, type, sender: 'เงินสด', receiver: note, category, note, transRef: '' })
-      });
-
-      document.getElementById('manualAmount').value = '';
-      document.getElementById('manualNote').value = '';
-      loadTransactions();
+      try {
+        const res = await fetch('/api/transactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
+          },
+          body: JSON.stringify({
+            date: dateStr,
+            amount,
+            type,
+            sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
+            receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
+            category,
+            note: note || category
+          })
+        });
+        if (res.ok) {
+          document.getElementById('manualAmount').value = '';
+          document.getElementById('manualNote').value = '';
+          loadTransactions();
+        }
+      } catch (err) {
+        alert('บันทึกไม่สำเร็จ');
+      }
     }
 
     async function updateCategory(id, category) {
-      await fetch(`/api/transactions/${id}`, {
+      await fetch('/api/transactions/' + id, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('token')
+          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
         },
         body: JSON.stringify({ category })
       });
@@ -398,105 +502,35 @@
     }
 
     async function deleteTx(id) {
-      if (!confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) return;
-      await fetch(`/api/transactions/${id}`, {
+      if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
+      await fetch('/api/transactions/' + id, {
         method: 'DELETE',
-        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
       });
       loadTransactions();
     }
 
-    function renderUI() {
-      let income = 0, expense = 0;
-      const catTotals = {};
-      const tbody = document.getElementById('txTableBody');
-      tbody.innerHTML = '';
-
-      transactions.forEach(tx => {
-        if (tx.type === 'income') income += tx.amount;
-        else {
-          expense += tx.amount;
-          catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount;
-        }
-
-        const isInc = tx.type === 'income';
-        const partner = isInc ? `รับจาก: ${tx.sender}` : `โอนให้: ${tx.receiver}`;
-        const categories = ['อาหาร', 'เดินทาง', 'ช้อปปิ้ง', 'บิล/ค่าน้ำไฟ', 'โอนเงิน', 'เงินเดือน/รายรับ', 'อื่นๆ'];
-        const options = categories.map(c => `<option value="${c}" ${tx.category === c ? 'selected' : ''}>${c}</option>`).join('');
-
-        tbody.innerHTML += `
-          <tr class="hover:bg-[#F7FBF7]">
-            <td class="py-3 px-4 text-[#546E54]">${tx.date}</td>
-            <td class="py-3 px-4">
-              <div class="font-medium text-[#263826]">${partner}</div>
-              <div class="text-xs text-[#859E85]">${tx.note || ''}</div>
-            </td>
-            <td class="py-3 px-4">
-              <select onchange="updateCategory(${tx.id}, this.value)" class="px-2 py-1 rounded-lg border border-[#C6DEC6] bg-[#FAFDF9] text-xs">
-                ${options}
-              </select>
-            </td>
-            <td class="py-3 px-4 text-right font-semibold ${isInc ? 'text-[#4D7C0F]' : 'text-[#B45309]'}">
-              ${isInc ? '+' : '-'}${tx.amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿
-            </td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="deleteTx(${tx.id})" class="text-red-400 hover:text-red-600">🗑️</button>
-            </td>
-          </tr>
-        `;
-      });
-
-      document.getElementById('txCount').innerText = transactions.length;
-      document.getElementById('totalIncome').innerText = income.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' ฿';
-      document.getElementById('totalExpense').innerText = expense.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' ฿';
-      document.getElementById('balance').innerText = (income - expense).toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' ฿';
-
-      renderChart(catTotals);
-    }
-
-    function renderChart(catTotals) {
-      const labels = Object.keys(catTotals);
-      const values = Object.values(catTotals);
-      document.getElementById('noChartData').style.display = labels.length ? 'none' : 'block';
-
-      if (chartInstance) chartInstance.destroy();
-      if (!labels.length) return;
-
-      const ctx = document.getElementById('expenseChart').getContext('2d');
-      chartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels,
-          datasets: [{
-            data: values,
-            backgroundColor: ['#65A30D', '#84CC16', '#A3E635', '#4D7C0F', '#D97706', '#059669', '#94A3B8'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt' } } } }
-        }
-      });
-    }
-
     function exportCSV() {
-      if (!transactions.length) return alert('ไม่มีข้อมูลสำหรับ Export');
-      let csv = '\uFEFFวันที่,ประเภท,จำนวนเงิน,ผู้โอน,ผู้รับ,หมวดหมู่,รายละเอียด\n';
-      transactions.forEach(t => {
-        csv += `"${t.date}","${t.type === 'income' ? 'รายรับ' : 'รายจ่าย'}",${t.amount},"${t.sender}","${t.receiver}","${t.category}","${t.note}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `slip-report-${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-    }
+      if (!allTransactions.length) return alert('ยังไม่มีข้อมูลสำหรับ Export');
+      const headers = ['วันที่', 'ประเภท', 'จำนวนเงิน', 'ผู้โอน', 'ผู้รับ', 'หมวดหมู่', 'บันทึก', 'รหัสอ้างอิง'];
+      const rows = allTransactions.map(t => [
+        `"${t.date}"`,
+        `"${t.type === 'income' ? 'รายรับ' : 'รายจ่าย'}"`,
+        t.amount,
+        `"${t.sender}"`,
+        `"${t.receiver}"`,
+        `"${t.category}"`,
+        `"${t.note}"`,
+        `"${t.transRef || ''}"`
+      ].join(','));
 
-    if (localStorage.getItem('token')) showDashboard();
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `kebtangg_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    }
   </script>
 </body>
 </html>
