@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const multer = require('multer');
-const initSqlJs = require('sql.js');
+const initSqlJs = require('sql.js/dist/sql-asm.js');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
@@ -12,7 +12,6 @@ const isVercel = process.env.VERCEL === '1';
 const dataDir = isVercel ? '/tmp' : __dirname;
 const uploadDir = path.join(dataDir, 'uploads');
 const dbPath = path.join(dataDir, 'database.db');
-const wasmCachePath = path.join(dataDir, 'sql-wasm.wasm');
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -35,16 +34,7 @@ function saveDB() {
 async function getDB() {
   if (db) return db;
 
-  if (!fs.existsSync(wasmCachePath)) {
-    const wasmRes = await fetch('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.wasm');
-    if (!wasmRes.ok) throw new Error('ไม่สามารถดาวน์โหลดไฟล์ฐานข้อมูลได้');
-    const wasmBuffer = Buffer.from(await wasmRes.arrayBuffer());
-    fs.writeFileSync(wasmCachePath, wasmBuffer);
-  }
-
-  const SQL = await initSqlJs({
-    locateFile: () => wasmCachePath
-  });
+  const SQL = await initSqlJs();
 
   if (fs.existsSync(dbPath)) {
     const fileBuffer = fs.readFileSync(dbPath);
