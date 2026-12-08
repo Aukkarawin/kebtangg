@@ -27,6 +27,13 @@
       background-color: #538B3E;
       transform: translateY(-1px);
     }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="bg-[#D5E8C8] text-[#263826] min-h-screen">
@@ -117,7 +124,6 @@
           <h3 class="font-bold text-base flex items-center gap-2">🎯 เป้าหมายการออม (หักลบจากรายได้ & อ่านบันทึกช่วยจำอัตโนมัติ)</h3>
           <p class="text-xs text-[#587258]">ตั้งเป้าหมาย เช่น PS5 20,000 บาท เมื่อโอนเข้าบัญชีตัวเองพร้อมบันทึกช่วยจำ "PS5" ระบบจะออมเข้าเป้าหมายให้อัตโนมัติ</p>
         </div>
-        <!-- ฟอร์มสร้างเป้าหมายใหม่ -->
         <form onsubmit="handleCreateGoal(event)" class="flex flex-wrap items-center gap-2 text-xs">
           <input type="text" id="goalTitleInput" required placeholder="ชื่อเป้าหมาย (เช่น PS5)" class="px-3 py-2 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] w-44" />
           <input type="number" id="goalTargetInput" required min="1" step="0.01" placeholder="ยอดเป้าหมาย (บาท)" class="px-3 py-2 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] w-36" />
@@ -214,12 +220,58 @@
     </div>
   </div>
 
+  <!-- Minimalist Confirm Modal (กล่องยืนยันแบบมินิมอลในเว็บ) -->
+  <div id="minimalConfirmModal" onclick="if(event.target===this) closeConfirmModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2E1E]/35 backdrop-blur-[2px]">
+    <div class="w-full max-w-xs bg-white/95 border border-[#C6DFB8] rounded-3xl p-6 shadow-2xl modal-animate text-center">
+      <div class="w-11 h-11 mx-auto mb-3 rounded-2xl bg-[#FFF3F0] text-[#D96B52] flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h4 id="confirmModalTitle" class="text-sm font-bold text-[#263826]">ลบรายการนี้?</h4>
+      <p id="confirmModalDesc" class="text-xs text-[#6B856B] mt-1 leading-relaxed">ข้อมูลที่ลบจะไม่สามารถกู้คืนได้</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-[#F2F7EF] hover:bg-[#E4EFE0] text-[#4A634A] text-xs font-medium transition cursor-pointer">
+          ยกเลิก
+        </button>
+        <button type="button" id="confirmModalActionBtn" class="py-2.5 rounded-xl bg-[#D96B52] hover:bg-[#C45941] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          ลบรายการ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let isRegisterMode = false;
     let expenseChartInstance = null;
     let allTransactions = [];
     let allGoals = [];
     let currentNetBalance = 0;
+    let pendingConfirmCallback = null;
+
+    // ฟังก์ชันเปิด/ปิด Minimal Modal
+    function openConfirmModal({ title, desc, confirmText = 'ลบรายการ', onConfirm }) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      const btn = document.getElementById('confirmModalActionBtn');
+      btn.textContent = confirmText;
+      pendingConfirmCallback = onConfirm;
+      btn.onclick = async () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (cb) await cb();
+      };
+      document.getElementById('minimalConfirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('minimalConfirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeConfirmModal();
+    });
 
     function getUserStorageKey(suffix) {
       const user = JSON.parse(localStorage.getItem('kebtangg_user') || '{}');
@@ -305,7 +357,6 @@
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
 
-      // แสดงข้อมูลที่สำรองไว้ทันทีไม่ให้หน้าว่าง แล้วซิงก์กับเซิร์ฟเวอร์
       loadLocalBackup();
       renderDashboard();
       renderGoals();
@@ -367,6 +418,8 @@
           categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
         }
 
+        const labelText = (tx.note || (tx.type === 'income' ? 'รับโอนจาก ' + tx.sender : 'โอนไป ' + tx.receiver)).replace(/'/g, "\\'");
+
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#F7FBF4]';
         tr.innerHTML = `
@@ -387,7 +440,7 @@
             </button>
           </td>
           <td class="py-3 px-2 text-center">
-            <button onclick="deleteTx(${tx.id})" class="text-red-400 hover:text-red-600 px-2 py-1 cursor-pointer">ลบ</button>
+            <button onclick="deleteTx(${tx.id}, '${labelText}', ${amt})" class="text-[#8FA88F] hover:text-[#D96B52] px-2 py-1 rounded-lg hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -418,6 +471,7 @@
         const remaining = Math.max(0, target - saved);
         const pct = Math.min(100, Math.round((saved / target) * 100));
         const isDone = saved >= target;
+        const safeTitle = (g.title || '').replace(/'/g, "\\'");
 
         const card = document.createElement('div');
         card.className = 'p-4 rounded-2xl border border-[#C6DFB8] bg-[#F8FCF6] flex flex-col justify-between space-y-3';
@@ -425,7 +479,7 @@
           <div>
             <div class="flex items-start justify-between gap-2">
               <h4 class="font-bold text-sm text-[#263826]">${isDone ? '🎉' : '🎯'} ${g.title}</h4>
-              <button onclick="deleteGoal(${g.id})" class="text-[11px] text-red-400 hover:text-red-600 cursor-pointer">ลบ</button>
+              <button onclick="deleteGoal(${g.id}, '${safeTitle}')" class="text-[11px] text-[#8FA88F] hover:text-[#D96B52] px-1.5 py-0.5 rounded-md hover:bg-[#FFF3F0] transition cursor-pointer">ลบ</button>
             </div>
             <div class="mt-2 flex items-baseline justify-between text-xs">
               <span class="font-bold text-[#3E7B27]">เก็บแล้ว ฿${saved.toLocaleString('th-TH')}</span>
@@ -481,41 +535,56 @@
       const input = document.getElementById('allocInput_' + goalId);
       const amount = parseFloat(input.value);
       if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินที่ต้องการหักจากรายได้มาออม');
-      if (amount > currentNetBalance) {
-        if (!confirm(`ยอดรายได้คงเหลือปัจจุบันมี ฿${currentNetBalance.toLocaleString('th-TH')} ซึ่งน้อยกว่ายอดที่จะหัก (฿${amount.toLocaleString('th-TH')}) ยืนยันที่จะหักออมต่อหรือไม่?`)) {
-          return;
+
+      const proceedAllocate = async () => {
+        await syncWithServer();
+        const res = await fetch(`/api/goals/${goalId}/allocate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
+          },
+          body: JSON.stringify({ amount, deductFromIncome: true })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.transactions) allTransactions = data.transactions;
+          if (data.goals) allGoals = data.goals;
+          saveLocalBackup();
+          renderDashboard();
+          renderGoals();
+          input.value = '';
         }
+      };
+
+      if (amount > currentNetBalance) {
+        openConfirmModal({
+          title: 'ยอดคงเหลือน้อยกว่ายอดหักออม',
+          desc: `คงเหลือมี ฿${currentNetBalance.toLocaleString('th-TH')} ต้องการหัก ฿${amount.toLocaleString('th-TH')} ยืนยันดำเนินการต่อหรือไม่?`,
+          confirmText: 'ยืนยันหักออม',
+          onConfirm: proceedAllocate
+        });
+        return;
       }
 
-      await syncWithServer();
-      const res = await fetch(`/api/goals/${goalId}/allocate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
-        },
-        body: JSON.stringify({ amount, deductFromIncome: true })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.transactions) allTransactions = data.transactions;
-        if (data.goals) allGoals = data.goals;
-        saveLocalBackup();
-        renderDashboard();
-        renderGoals();
-        input.value = '';
-      }
+      await proceedAllocate();
     }
 
-    async function deleteGoal(goalId) {
-      if (!confirm('ต้องการลบเป้าหมายนี้ใช่ไหม?')) return;
-      await fetch('/api/goals/' + goalId, {
-        method: 'DELETE',
-        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+    function deleteGoal(goalId, title) {
+      openConfirmModal({
+        title: `ลบเป้าหมาย "${title}"?`,
+        desc: 'ยอดเงินสะสมในเป้าหมายนี้จะถูกลบออก',
+        confirmText: 'ลบเป้าหมาย',
+        onConfirm: async () => {
+          await fetch('/api/goals/' + goalId, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+          });
+          allGoals = allGoals.filter(g => Number(g.id) !== Number(goalId));
+          saveLocalBackup();
+          renderGoals();
+        }
       });
-      allGoals = allGoals.filter(g => Number(g.id) !== Number(goalId));
-      saveLocalBackup();
-      renderGoals();
     }
 
     function renderChart(categoryTotals) {
@@ -557,7 +626,6 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'สแกนสลิปไม่สำเร็จ');
 
-        // อัปเดตรายการในตารางและหลอดเป้าหมายทันทีจากผลลัพธ์ที่ได้
         if (data.transactions && data.transactions.length > 0) {
           allTransactions = data.transactions;
         } else if (data.data) {
@@ -647,15 +715,21 @@
       renderDashboard();
     }
 
-    async function deleteTx(id) {
-      if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
-      await fetch('/api/transactions/' + id, {
-        method: 'DELETE',
-        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+    function deleteTx(id, label = 'รายการนี้', amount = 0) {
+      openConfirmModal({
+        title: `ลบ "${label}"?`,
+        desc: `ยอดเงิน ฿${Number(amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} จะถูกลบออกจากประวัติ`,
+        confirmText: 'ลบรายการ',
+        onConfirm: async () => {
+          await fetch('/api/transactions/' + id, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+          });
+          allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
+          saveLocalBackup();
+          renderDashboard();
+        }
       });
-      allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
-      saveLocalBackup();
-      renderDashboard();
     }
 
     function exportCSV() {
