@@ -271,7 +271,7 @@ app.delete('/api/goals/:id', auth, async (req, res) => {
   }
 });
 
-// --- API สแกนสลิปด้วย Gemini (Auto-Fallback + เช็กผู้รับ + อ่านบันทึกช่วยจำเข้าเป้าหมาย) ---
+// --- API สแกนสลิปด้วย Gemini (Auto-Fallback + Retry + เช็กผู้รับ + อ่านบันทึกช่วยจำเข้าเป้าหมาย) ---
 app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูปภาพ' });
 
@@ -306,19 +306,23 @@ ${goalListText}
   "note": "สรุปรายการสั้นๆ (ถ้ามีบันทึกช่วยจำให้นำมาใส่ตรงนี้ด้วย)"
 }`;
 
-    // รายชื่อรุ่น AI ฟรีเรียงตามความเร็ว (ถ้าตัวแรกคนใช้เยอะ จะสลับไปตัวถัดไปให้อัตโนมัติ)
+    // รายชื่อรุ่นมาตรฐานบน Google AI Studio (รองรับรูปภาพ + สลับรุ่นและลองซ้ำอัตโนมัติ)
     const fallbackModels = [
       'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen'
+      'gemini-3.5-flash',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash'
     ];
 
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     let data = null;
     let lastError = '';
 
-    for (const modelName of fallbackModels) {
+    for (let i = 0; i < fallbackModels.length; i++) {
+      const modelName = fallbackModels[i];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
       const apiRes = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -339,17 +343,23 @@ ${goalListText}
       data = await apiRes.json();
       if (apiRes.ok) {
         lastError = '';
+        break; // อ่านสลิปสำเร็จ ออกจากลูปทันที
+      }
+
+      const errMsg = data.error?.message || 'เกิดข้อผิดพลาดจาก Gemini API';
+      if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 403) {
+        lastError = errMsg;
         break;
       }
 
-      lastError = data.error?.message || 'เกิดข้อผิดพลาดจาก Gemini API';
-      if (apiRes.status !== 503 && apiRes.status !== 429 && !lastError.toLowerCase().includes('high demand')) {
-        break;
+      if (apiRes.status !== 404) {
+        lastError = errMsg;
       }
+      await sleep(1500);
     }
 
     if (lastError) {
-      throw new Error(lastError);
+      throw new Error('เซิร์ฟเวอร์ AI ของ Google กำลังหนาแน่นชั่วคราว กรุณากดอัปโหลดใหม่อีกครั้งใน 5 วินาที (' + lastError + ')');
     }
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
