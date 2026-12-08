@@ -36,10 +36,9 @@ function saveDB() {
 async function getDB() {
   if (db) return db;
 
-  const wasmPath = path.join(path.dirname(require.resolve('sql.js')), 'sql-wasm.wasm');
-  const SQL = await initSqlJs({
-    locateFile: () => wasmPath
-  });
+const SQL = await initSqlJs({
+  locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${file}`
+});
 
   if (fs.existsSync(dbPath)) {
     const fileBuffer = fs.readFileSync(dbPath);
