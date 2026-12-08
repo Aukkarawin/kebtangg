@@ -4,14 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KebTangg — บันทึกรายรับ-รายจ่าย & เป้าหมายการออม</title>
-
-  <!-- Open Graph / Social Share Preview -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="KebTangg — บันทึกรายรับ-รายจ่าย & เป้าหมายการออม" />
-  <meta property="og:description" content="ผู้ช่วยจัดการการเงินส่วนตัว สแกนสลิปด้วย AI อัตโนมัติ พร้อมระบบออมเงินตามเป้าหมายโทนมัทฉะ" />
-  <meta property="og:image" content="/og-image.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -64,21 +56,13 @@
           <label class="block text-xs font-medium text-[#3B523B] mb-1">รหัสผ่าน *</label>
           <div class="relative">
             <input type="password" id="passwordInput" autocomplete="new-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm pr-10" />
-            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-[#587258] hover:text-[#263826] cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
-              <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-              </svg>
-            </button>
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-xs text-[#587258]">👁️</button>
           </div>
         </div>
 
         <div id="accountNameGroup" class="hidden">
           <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อจริง ในสลิปธนาคาร *</label>
-          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น ทุงๆ ซาฮัว (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
         </div>
 
         <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
@@ -318,13 +302,7 @@
 
     function togglePassword() {
       const pwd = document.getElementById('passwordInput');
-      const eyeOpen = document.getElementById('eyeOpenIcon');
-      const eyeClosed = document.getElementById('eyeClosedIcon');
-      const isHidden = pwd.type === 'password';
-
-      pwd.type = isHidden ? 'text' : 'password';
-      eyeOpen.classList.toggle('hidden', isHidden);
-      eyeClosed.classList.toggle('hidden', !isHidden);
+      pwd.type = pwd.type === 'password' ? 'text' : 'password';
     }
 
     function toggleAuthMode() {
@@ -334,9 +312,6 @@
       document.getElementById('submitAuthBtn').textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
       document.getElementById('togglePromptText').textContent = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชีใช่ไหม?';
       document.getElementById('toggleModeBtn').textContent = isRegisterMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิกใหม่';
-      if (window.location.pathname !== (isRegisterMode ? '/register' : '/login')) {
-        window.history.pushState({}, '', isRegisterMode ? '/register' : '/login');
-      }
     }
 
     async function handleAuthSubmit(e) {
@@ -380,9 +355,6 @@
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
-      if (window.location.pathname !== '/dashboard') {
-        window.history.pushState({}, '', '/dashboard');
-      }
 
       loadLocalBackup();
       renderDashboard();
@@ -426,7 +398,6 @@
     function logout() {
       localStorage.removeItem('kebtangg_token');
       localStorage.removeItem('kebtangg_user');
-      window.history.pushState({}, '', '/');
       location.reload();
     }
 
