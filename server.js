@@ -323,7 +323,6 @@ app.post('/api/scan-slip', auth, upload.single('slip'), async (req, res) => {
 
     const database = await getDB();
 
-    // รับรายการเป้าหมายสำรองจากหน้าเว็บเผื่อ Vercel เพิ่งเปิด Container ใหม่
     let clientGoals = [];
     try {
       if (req.body.goalsBackup) clientGoals = JSON.parse(req.body.goalsBackup);
