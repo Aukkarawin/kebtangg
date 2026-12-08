@@ -1,17 +1,17 @@
 {
-  "name": "slip-tracker",
+  "name": "kebtangg",
   "version": "1.0.0",
+  "description": "Personal income and expense tracker from bank slips",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "@google/genai": "latest",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "latest",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "sql.js": "^1.11.0"
   }
 }
