@@ -221,6 +221,26 @@
     let allGoals = [];
     let currentNetBalance = 0;
 
+    function getUserStorageKey(suffix) {
+      const user = JSON.parse(localStorage.getItem('kebtangg_user') || '{}');
+      return `kebtangg_${user.username || 'guest'}_${suffix}`;
+    }
+
+    function saveLocalBackup() {
+      localStorage.setItem(getUserStorageKey('tx'), JSON.stringify(allTransactions));
+      localStorage.setItem(getUserStorageKey('goals'), JSON.stringify(allGoals));
+    }
+
+    function loadLocalBackup() {
+      try {
+        allTransactions = JSON.parse(localStorage.getItem(getUserStorageKey('tx')) || '[]');
+        allGoals = JSON.parse(localStorage.getItem(getUserStorageKey('goals')) || '[]');
+      } catch {
+        allTransactions = [];
+        allGoals = [];
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const token = localStorage.getItem('kebtangg_token');
       const user = JSON.parse(localStorage.getItem('kebtangg_user') || 'null');
@@ -280,40 +300,55 @@
       }
     }
 
-    function showDashboard(user) {
+    async function showDashboard(user) {
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
-      refreshAllData();
+
+      // แสดงข้อมูลที่สำรองไว้ทันทีไม่ให้หน้าว่าง แล้วซิงก์กับเซิร์ฟเวอร์
+      loadLocalBackup();
+      renderDashboard();
+      renderGoals();
+      await syncWithServer();
+    }
+
+    async function syncWithServer() {
+      const token = localStorage.getItem('kebtangg_token');
+      if (!token) return;
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            transactions: allTransactions,
+            goals: allGoals
+          })
+        });
+        if (res.status === 401) return logout();
+        if (res.ok) {
+          const data = await res.json();
+          if (data.transactions && data.transactions.length > 0) {
+            allTransactions = data.transactions;
+          }
+          if (data.goals && data.goals.length > 0) {
+            allGoals = data.goals;
+          }
+          saveLocalBackup();
+          renderDashboard();
+          renderGoals();
+        }
+      } catch (err) {
+        console.error('Sync error:', err);
+      }
     }
 
     function logout() {
       localStorage.removeItem('kebtangg_token');
       localStorage.removeItem('kebtangg_user');
       location.reload();
-    }
-
-    async function refreshAllData() {
-      await Promise.all([loadTransactions(), loadGoals()]);
-    }
-
-    async function loadTransactions() {
-      const token = localStorage.getItem('kebtangg_token');
-      const res = await fetch('/api/transactions', { headers: { 'Authorization': 'Bearer ' + token } });
-      if (res.status === 401) return logout();
-      const json = await res.json();
-      allTransactions = json.data || [];
-      renderDashboard();
-    }
-
-    async function loadGoals() {
-      const token = localStorage.getItem('kebtangg_token');
-      const res = await fetch('/api/goals', { headers: { 'Authorization': 'Bearer ' + token } });
-      if (res.ok) {
-        const json = await res.json();
-        allGoals = json.data || [];
-        renderGoals();
-      }
     }
 
     function renderDashboard() {
@@ -433,9 +468,12 @@
         body: JSON.stringify({ title, targetAmount })
       });
       if (res.ok) {
+        const data = await res.json();
+        allGoals = data.goals || [{ id: Date.now(), title, targetAmount, savedAmount: 0 }, ...allGoals];
+        saveLocalBackup();
+        renderGoals();
         document.getElementById('goalTitleInput').value = '';
         document.getElementById('goalTargetInput').value = '';
-        loadGoals();
       }
     }
 
@@ -449,6 +487,7 @@
         }
       }
 
+      await syncWithServer();
       const res = await fetch(`/api/goals/${goalId}/allocate`, {
         method: 'POST',
         headers: {
@@ -458,8 +497,13 @@
         body: JSON.stringify({ amount, deductFromIncome: true })
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.transactions) allTransactions = data.transactions;
+        if (data.goals) allGoals = data.goals;
+        saveLocalBackup();
+        renderDashboard();
+        renderGoals();
         input.value = '';
-        refreshAllData();
       }
     }
 
@@ -469,7 +513,9 @@
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
       });
-      loadGoals();
+      allGoals = allGoals.filter(g => Number(g.id) !== Number(goalId));
+      saveLocalBackup();
+      renderGoals();
     }
 
     function renderChart(categoryTotals) {
@@ -500,6 +546,7 @@
 
       const formData = new FormData();
       formData.append('slip', file);
+      formData.append('goalsBackup', JSON.stringify(allGoals));
 
       try {
         const res = await fetch('/api/scan-slip', {
@@ -510,12 +557,26 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'สแกนสลิปไม่สำเร็จ');
 
+        // อัปเดตรายการในตารางและหลอดเป้าหมายทันทีจากผลลัพธ์ที่ได้
+        if (data.transactions && data.transactions.length > 0) {
+          allTransactions = data.transactions;
+        } else if (data.data) {
+          allTransactions.unshift({ id: Date.now(), ...data.data });
+        }
+
+        if (data.goals && data.goals.length > 0) {
+          allGoals = data.goals;
+        }
+
+        saveLocalBackup();
+        renderDashboard();
+        renderGoals();
+
         if (data.data.matchedGoalTitle) {
           status.textContent = `🎯 พบคำว่า "${data.data.memo || data.data.matchedGoalTitle}"! ออมเข้าเป้าหมาย "${data.data.matchedGoalTitle}" +${data.data.amount} บาท เรียบร้อย!`;
         } else {
           status.textContent = `✅ บันทึกสำเร็จ: ${data.data.amount} บาท (${data.data.category})`;
         }
-        refreshAllData();
       } catch (err) {
         status.textContent = '❌ ' + err.message;
       } finally {
@@ -533,26 +594,31 @@
       const now = new Date();
       const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
+      const newTx = {
+        date: dateStr,
+        amount,
+        type,
+        sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
+        receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
+        category,
+        note: note || category
+      };
+
       const res = await fetch('/api/transactions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token')
         },
-        body: JSON.stringify({
-          date: dateStr,
-          amount,
-          type,
-          sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
-          receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
-          category,
-          note: note || category
-        })
+        body: JSON.stringify(newTx)
       });
       if (res.ok) {
+        const data = await res.json();
+        allTransactions = data.transactions || [{ id: Date.now(), ...newTx }, ...allTransactions];
+        saveLocalBackup();
+        renderDashboard();
         document.getElementById('manualAmount').value = '';
         document.getElementById('manualNote').value = '';
-        loadTransactions();
       }
     }
 
@@ -562,7 +628,10 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
         body: JSON.stringify({ category })
       });
-      loadTransactions();
+      const target = allTransactions.find(t => Number(t.id) === Number(id));
+      if (target) target.category = category;
+      saveLocalBackup();
+      renderDashboard();
     }
 
     async function toggleTxType(id, currentType) {
@@ -572,7 +641,10 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
         body: JSON.stringify({ type: newType })
       });
-      loadTransactions();
+      const target = allTransactions.find(t => Number(t.id) === Number(id));
+      if (target) target.type = newType;
+      saveLocalBackup();
+      renderDashboard();
     }
 
     async function deleteTx(id) {
@@ -581,7 +653,9 @@
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
       });
-      loadTransactions();
+      allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
+      saveLocalBackup();
+      renderDashboard();
     }
 
     function exportCSV() {
