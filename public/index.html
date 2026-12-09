@@ -53,9 +53,23 @@
   <header class="sticky top-0 z-40 bg-white border-b border-[#E3EFE0] shadow-xs">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       
-      <!-- โลโก้ด้านซ้ายบน (รูปภาพ kebtangg ต้นฉบับ) -->
-      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center shrink-0 overflow-hidden h-12 w-36" aria-label="kebtangg">
-        <img src="/logo.jpg" alt="kebtangg" class="w-full h-full object-cover scale-125 mix-blend-multiply" />
+      <!-- โลโก้ด้านซ้ายบน (kebtangg หมูออมสิน SVG คมชัดไม่ต้องพึ่งไฟล์รูป) -->
+      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center shrink-0 py-1" aria-label="kebtangg">
+        <svg class="h-10 w-auto" viewBox="0 0 265 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <text x="2" y="52" font-family="'Prompt', sans-serif" font-weight="700" font-size="44" fill="#1368AA" letter-spacing="-1">kebt</text>
+          <circle cx="129" cy="20" r="7.5" fill="#F7C948" stroke="#E5B024" stroke-width="1.2"/>
+          <g transform="translate(107, 17)">
+            <path d="M9 9 L12 2 L17 7 Z" fill="#18A96B"/>
+            <rect x="2" y="16" width="6" height="10" rx="2.5" fill="#18A96B"/>
+            <rect x="6" y="7" width="32" height="27" rx="13.5" fill="#18A96B"/>
+            <rect x="17" y="9.5" width="10" height="2.2" rx="1.1" fill="#0E7A4B"/>
+            <circle cx="22" cy="20.5" r="7.5" fill="#FFFFFF"/>
+            <rect x="11" y="31" width="5.5" height="7" rx="2" fill="#18A96B"/>
+            <rect x="27" y="31" width="5.5" height="7" rx="2" fill="#18A96B"/>
+            <path d="M38 18 C42 18, 43 13, 40 13 C38 13, 38 17, 42 17 C44 17, 45 15, 45 14" stroke="#18A96B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </g>
+          <text x="153" y="52" font-family="'Prompt', sans-serif" font-weight="700" font-size="44" fill="#1368AA" letter-spacing="-1">ngg</text>
+        </svg>
       </a>
 
       <!-- แถบค้นหาตรงกลาง -->
@@ -373,11 +387,54 @@
         <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่าย & การออม</h3>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
-          <!-- รูปน้องหมูออมสินตรงกลางวงกลม -->
-          <div class="pointer-events-none absolute inset-0 flex items-center justify-center pb-6">
-            <div class="w-24 h-24 rounded-full overflow-hidden flex items-center justify-center">
-              <img id="centerPigImg" src="/pig-green.jpg" alt="สถานะการเงิน" class="w-full h-full object-contain scale-125 mix-blend-multiply transition-all duration-300" />
-            </div>
+
+          <!-- น้องหมูออมสินตรงกลางวงกลม (SVG คมชัดไม่ต้องพึ่งไฟล์รูป) -->
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center pb-7">
+            
+            <!-- 1. หมูตัวเขียว (สถานะปกติ / ยังไม่มีรายการ) -->
+            <svg id="pigGreenSvg" class="w-24 h-24 transition-all duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="62" cy="96" rx="28" ry="4" fill="#E3EFE0"/>
+              <circle cx="60" cy="28" r="11" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+              <circle cx="60" cy="28" r="7" stroke="#FEF08A" stroke-width="1.2"/>
+              <rect x="43" y="80" width="9" height="14" rx="4" fill="#15803D"/>
+              <rect x="70" y="80" width="9" height="14" rx="4" fill="#15803D"/>
+              <path d="M38 44 L34 30 L48 37 Z" fill="#16A34A"/>
+              <ellipse cx="61" cy="63" rx="31" ry="25" fill="#16A34A"/>
+              <rect x="51" y="40" width="20" height="4" rx="2" fill="#065F46"/>
+              <rect x="24" y="54" width="12" height="17" rx="6" fill="#4ADE80"/>
+              <circle cx="28" cy="62.5" r="1.5" fill="#065F46"/>
+              <circle cx="32" cy="62.5" r="1.5" fill="#065F46"/>
+              <path d="M41 54 Q44 50 47 54" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M37 70 Q43 75 49 69" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <rect x="47" y="82" width="9" height="13" rx="4" fill="#22C55E"/>
+              <rect x="66" y="82" width="9" height="13" rx="4" fill="#22C55E"/>
+              <path d="M92 58 C100 58, 102 48, 96 48 C92 48, 92 55, 99 55 C103 55, 105 51, 105 49" stroke="#16A34A" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+
+            <!-- 2. หมูตัวแดงกระปุกแตก (รายจ่ายมากกว่ารายรับ) -->
+            <svg id="pigRedSvg" class="hidden w-24 h-24 transition-all duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="62" cy="96" rx="28" ry="4" fill="#FEE2E2"/>
+              <ellipse cx="82" cy="93" rx="8" ry="3.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
+              <ellipse cx="94" cy="95" rx="7" ry="3" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
+              <rect x="43" y="80" width="9" height="14" rx="4" fill="#991B1B"/>
+              <rect x="70" y="80" width="9" height="14" rx="4" fill="#991B1B"/>
+              <path d="M38 44 L34 30 L48 37 Z" fill="#DC2626"/>
+              <ellipse cx="61" cy="63" rx="31" ry="25" fill="#DC2626"/>
+              <path d="M62 39 L58 51 L67 59 L60 72 L68 85" stroke="#450A0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M67 59 L78 55" stroke="#450A0A" stroke-width="2" stroke-linecap="round"/>
+              <path d="M60 72 L50 76" stroke="#450A0A" stroke-width="2" stroke-linecap="round"/>
+              <rect x="24" y="54" width="12" height="17" rx="6" fill="#F87171"/>
+              <circle cx="28" cy="62.5" r="1.5" fill="#450A0A"/>
+              <circle cx="32" cy="62.5" r="1.5" fill="#450A0A"/>
+              <circle cx="44" cy="54" r="2.2" fill="#450A0A"/>
+              <path d="M40 49 L47 51" stroke="#450A0A" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M44 57 C42 61, 42 64, 44 64 C46 64, 46 61, 44 57 Z" fill="#60A5FA"/>
+              <path d="M38 74 Q43 68 49 74" stroke="#450A0A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <rect x="47" y="82" width="9" height="13" rx="4" fill="#EF4444"/>
+              <rect x="66" y="82" width="9" height="13" rx="4" fill="#EF4444"/>
+              <path d="M92 58 C100 58, 102 48, 96 48 C92 48, 92 55, 99 55 C103 55, 105 51, 105 49" stroke="#DC2626" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+
           </div>
         </div>
       </div>
@@ -929,16 +986,13 @@
     }
 
     function renderChart(categoryTotals, totalIncome = 0, totalExpense = 0) {
-      // สลับรูปหมูตรงกลางวงกลม: ถ้ารายจ่ายมากกว่ารายรับขึ้นตัวแดง นอกนั้นขึ้นตัวเขียว
-      const pigImg = document.getElementById('centerPigImg');
-      if (pigImg) {
-        if (allTransactions.length > 0 && totalExpense > totalIncome) {
-          pigImg.src = '/pig-red.jpg';
-          pigImg.alt = 'รายจ่ายมากกว่ารายรับ';
-        } else {
-          pigImg.src = '/pig-green.jpg';
-          pigImg.alt = 'การเงินปกติ';
-        }
+      // สลับหมูตัวเขียว / หมูตัวแดง อัตโนมัติ
+      const pigGreen = document.getElementById('pigGreenSvg');
+      const pigRed = document.getElementById('pigRedSvg');
+      if (pigGreen && pigRed) {
+        const isOverBudget = allTransactions.length > 0 && totalExpense > totalIncome;
+        pigGreen.classList.toggle('hidden', isOverBudget);
+        pigRed.classList.toggle('hidden', !isOverBudget);
       }
 
       const ctx = document.getElementById('expenseChart').getContext('2d');
