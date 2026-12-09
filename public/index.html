@@ -54,7 +54,7 @@
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       
       <!-- โลโก้ด้านซ้ายบน (รูปภาพ kebtangg ต้นฉบับ) -->
-      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center shrink-0 overflow-hidden h-11 w-36">
+      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center shrink-0 overflow-hidden h-12 w-36" aria-label="kebtangg">
         <img src="/logo.jpg" alt="kebtangg" class="w-full h-full object-cover scale-125 mix-blend-multiply" />
       </a>
 
@@ -373,6 +373,12 @@
         <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่าย & การออม</h3>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
+          <!-- รูปน้องหมูออมสินตรงกลางวงกลม -->
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center pb-6">
+            <div class="w-24 h-24 rounded-full overflow-hidden flex items-center justify-center">
+              <img id="centerPigImg" src="/pig-green.jpg" alt="สถานะการเงิน" class="w-full h-full object-contain scale-125 mix-blend-multiply transition-all duration-300" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -778,7 +784,7 @@
       document.getElementById('bannerIncome').textContent = fmtIncome;
       document.getElementById('bannerBalance').textContent = fmtBalance;
 
-      renderChart(categoryTotals);
+      renderChart(categoryTotals, income, expense);
     }
 
     function renderGoals() {
@@ -922,7 +928,19 @@
       });
     }
 
-    function renderChart(categoryTotals) {
+    function renderChart(categoryTotals, totalIncome = 0, totalExpense = 0) {
+      // สลับรูปหมูตรงกลางวงกลม: ถ้ารายจ่ายมากกว่ารายรับขึ้นตัวแดง นอกนั้นขึ้นตัวเขียว
+      const pigImg = document.getElementById('centerPigImg');
+      if (pigImg) {
+        if (allTransactions.length > 0 && totalExpense > totalIncome) {
+          pigImg.src = '/pig-red.jpg';
+          pigImg.alt = 'รายจ่ายมากกว่ารายรับ';
+        } else {
+          pigImg.src = '/pig-green.jpg';
+          pigImg.alt = 'การเงินปกติ';
+        }
+      }
+
       const ctx = document.getElementById('expenseChart').getContext('2d');
       if (expenseChartInstance) expenseChartInstance.destroy();
       const labels = Object.keys(categoryTotals);
@@ -937,7 +955,17 @@
             borderWidth: 0
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } } }
+        options: {
+          cutout: '64%',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
       });
     }
 
