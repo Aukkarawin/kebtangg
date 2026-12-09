@@ -53,8 +53,7 @@
   <header class="sticky top-0 z-40 bg-white border-b border-[#E3EFE0] shadow-xs">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       
-      <!-- โลโก้ด้านซ้ายบน (kebtangg หมูออมสิน SVG คมชัดไม่ต้องพึ่งไฟล์รูป) -->
-   <!-- โลโก้ด้านซ้ายบน (ฟอนต์ใหญ่เต็มตา ไร้กรอบสี่เหลี่ยม) -->
+      <!-- โลโก้ด้านซ้ายบน (ฟอนต์ใหญ่เต็มตา ไร้กรอบสี่เหลี่ยม) -->
       <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center shrink-0 h-16 w-72 overflow-hidden" aria-label="kebtangg">
         <img 
           src="/logo.jpg" 
@@ -379,7 +378,7 @@
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
 
-          <!-- น้องหมูออมสินตรงกลางวงกลม (SVG คมชัดไม่ต้องพึ่งไฟล์รูป) -->
+          <!-- น้องหมูออมสินตรงกลางวงกลม -->
           <div class="pointer-events-none absolute inset-0 flex items-center justify-center pb-7">
             
             <!-- 1. หมูตัวเขียว (สถานะปกติ / ยังไม่มีรายการ) -->
@@ -699,6 +698,8 @@
         }
         localStorage.setItem('kebtangg_token', data.token);
         localStorage.setItem('kebtangg_user', JSON.stringify(data.user));
+        allTransactions = [];
+        allGoals = [];
         closeAuthModal();
         showDashboard(data.user);
       } catch (err) {
@@ -718,7 +719,36 @@
       loadLocalBackup();
       renderDashboard();
       renderGoals();
-      await syncWithServer();
+      await fetchUserDataFromServer();
+    }
+
+    async function fetchUserDataFromServer() {
+      const token = localStorage.getItem('kebtangg_token');
+      if (!token) return;
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            transactions: [],
+            goals: []
+          })
+        });
+        if (res.status === 401) return logout();
+        if (res.ok) {
+          const data = await res.json();
+          allTransactions = data.transactions || [];
+          allGoals = data.goals || [];
+          saveLocalBackup();
+          renderDashboard();
+          renderGoals();
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+      }
     }
 
     async function syncWithServer() {
