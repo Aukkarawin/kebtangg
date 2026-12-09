@@ -46,11 +46,11 @@
 </head>
 <body class="bg-[#E3F0DC] text-[#263826] min-h-screen">
 
-  <!-- 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก + ตัวอย่างการใช้งาน -->
+  <!-- 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก -->
   <div id="authSection" class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gradient-to-br from-[#E2F3D8] via-[#D4E8C7] to-[#C2DFB6]">
     <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
 
-      <!-- ฝั่งซ้าย: แนะนำแอป & ตัวอย่างให้ดูเข้าใจง่าย -->
+      <!-- ฝั่งซ้าย: แนะนำแอปให้เข้าใจง่าย -->
       <div class="lg:col-span-7 space-y-5 p-2 md:p-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-[#B9D8A8] text-xs font-semibold text-[#3E7B27]">
           🍵 KebTangg • ผู้ช่วยเก็บเงินโทนมัทฉะ
@@ -63,7 +63,7 @@
           ไม่ต้องนั่งพิมพ์ตัวเลขทีละบรรทัด อัปโหลดสลิปโอนเงินปุ๊บ ระบบแยกหมวดหมู่ คำนวณเงินคงเหลือ และหักเข้ากระปุกเป้าหมายให้อัตโนมัติ
         </p>
 
-        <!-- การ์ดตัวอย่างฟีเจอร์ 3 ข้อ -->
+        <!-- การ์ดจุดเด่น 3 ข้อ -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <div class="bg-white/85 border border-[#C6DFB8] rounded-2xl p-4">
             <div class="text-2xl mb-1.5">📸</div>
@@ -80,15 +80,6 @@
             <h3 class="font-bold text-xs text-[#263826]">3. สรุปภาพรวมชัดเจน</h3>
             <p class="text-[11px] text-[#587258] mt-1">ดูกราฟสัดส่วนรายจ่ายและส่งออกไฟล์ Excel/CSV ได้</p>
           </div>
-        </div>
-
-        <!-- ปุ่มทดลองใช้งานตัวอย่างทันที -->
-        <div class="pt-2">
-          <button type="button" onclick="enterDemoMode()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-[#F5FBF1] text-[#2F5E1E] font-bold text-sm border-2 border-[#65A34E] shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
-            <span>✨ ทดลองใช้งานดูตัวอย่าง (ไม่ต้องสมัครสมาชิก)</span>
-            <span class="text-lg">→</span>
-          </button>
-          <p class="text-[11px] text-[#587258] mt-1.5">* กดเพื่อดูหน้าตาเว็บจริงพร้อมข้อมูลตัวอย่างที่สามารถกดเล่นได้ทันที</p>
         </div>
       </div>
 
@@ -144,24 +135,6 @@
 
   <!-- 2. หน้าหลักบันทึกรายรับ-รายจ่าย & เป้าหมาย -->
   <div id="dashboardSection" class="hidden max-w-6xl mx-auto p-4 md:p-6 space-y-5">
-    
-    <!-- แถบแจ้งเตือนโหมดทดลองใช้งาน (แสดงเฉพาะตอนกดดูตัวอย่าง) -->
-    <div id="demoBanner" class="hidden bg-[#FFF9E6] border border-[#F0D68A] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs text-[#6E5314]">
-        <span class="text-lg">💡</span>
-        <div>
-          <span class="font-bold">คุณกำลังอยู่ในโหมดทดลองใช้งาน (ข้อมูลตัวอย่าง)</span> — สามารถลองกดเพิ่มรายการ หักเงินออม หรือลบรายการเล่นได้เลย
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF3CC] text-[#7A5C12] text-xs font-medium border border-[#E5C66B] cursor-pointer">
-          🔄 รีเซ็ตข้อมูลตัวอย่าง
-        </button>
-        <button type="button" onclick="exitDemoToRegister()" class="px-3.5 py-1.5 rounded-xl matcha-btn text-xs font-semibold cursor-pointer">
-          สมัครสมาชิกเพื่อใช้งานจริง
-        </button>
-      </div>
-    </div>
 
     <!-- Header -->
     <div class="matcha-card rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -170,29 +143,26 @@
         <p class="text-xs text-[#587258] mt-1">สวัสดีคุณ <span id="displayAccountName" class="font-semibold text-[#263826]">-</span> • บันทึกรายรับ-รายจ่ายและออมเงินตามเป้าหมาย</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="loadSampleDataForUser()" class="px-3.5 py-2 rounded-xl bg-[#F4F9F1] hover:bg-[#E5F1DE] text-[#3B6B2B] text-xs font-medium border border-[#C6DFB8] cursor-pointer">
-          ✨ เติมข้อมูลตัวอย่าง
-        </button>
         <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#EAF4E4] hover:bg-[#DCECD2] text-[#2F5922] text-xs font-semibold border border-[#C3DFB5] cursor-pointer">
           📥 Export CSV
         </button>
-        <button type="button" id="logoutBtn" onclick="logout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold border border-red-200 cursor-pointer">
+        <button type="button" onclick="logout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold border border-red-200 cursor-pointer">
           ออกจากระบบ
         </button>
       </div>
     </div>
 
-    <!-- คู่มือเริ่มต้นใช้งานแบบย่อ 3 ขั้นตอน (ช่วยให้คนเข้าใหม่เข้าใจทันที) -->
+    <!-- คู่มือเริ่มต้นใช้งานแบบย่อ 3 ขั้นตอน -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-      <div class="bg-white/80 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
+      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
         <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">1</span>
         <span class="text-[#3B523B]"><strong>เพิ่มรายรับ/รายจ่าย:</strong> อัปโหลดรูปสลิปให้ AI อ่าน หรือกรอกเองด้านล่าง</span>
       </div>
-      <div class="bg-white/80 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
+      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
         <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">2</span>
         <span class="text-[#3B523B]"><strong>ตั้งเป้าหมายการออม:</strong> สร้างกระปุกเป้าหมาย แล้วกด "หักรายได้ออม"</span>
       </div>
-      <div class="bg-white/80 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
+      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
         <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">3</span>
         <span class="text-[#3B523B]"><strong>เช็กยอดคงเหลือจริง:</strong> ดูเงินที่เหลือใช้ได้จริงและสัดส่วนรายจ่ายทันที</span>
       </div>
@@ -218,7 +188,7 @@
       </div>
     </div>
 
-    <!-- Scan Slip & Manual Add (ย้ายขึ้นมาไว้ด้านบนเพื่อให้ใช้งานง่ายเป็นอันดับแรก) -->
+    <!-- Scan Slip & Manual Add -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div class="matcha-card rounded-2xl p-5 md:p-6">
         <h3 class="font-bold text-base mb-1">📸 วิธีที่ 1: สแกนสลิปโอนเงินอัตโนมัติ (AI)</h3>
@@ -344,78 +314,11 @@
 
   <script>
     let isRegisterMode = false;
-    let isDemoMode = false;
     let expenseChartInstance = null;
     let allTransactions = [];
     let allGoals = [];
     let currentNetBalance = 0;
     let pendingConfirmCallback = null;
-
-    function getSampleData() {
-      const today = new Date().toISOString().slice(0, 10);
-      return {
-        transactions: [
-          { id: 9001, date: `${today} 09:00`, amount: 25000, type: 'income', sender: 'บริษัท เคบีเทค จำกัด', receiver: 'คุณผู้ทดลองใช้งาน', category: 'เงินเดือน/รายรับ', note: 'เงินเดือนประจำเดือน' },
-          { id: 9002, date: `${today} 12:15`, amount: 5000, type: 'expense', sender: 'รายได้หลัก', receiver: 'กระปุกเป้าหมาย: PS5 Slim', category: 'ออมเงินเป้าหมาย', note: 'หักออมเข้าเป้าหมาย "PS5 Slim"' },
-          { id: 9003, date: `${today} 12:30`, amount: 85, type: 'expense', sender: 'คุณผู้ทดลองใช้งาน', receiver: 'ร้านกาแฟมัทฉะ', category: 'อาหาร', note: 'มัทฉะลาเต้เย็น' },
-          { id: 9004, date: `${today} 18:10`, amount: 140, type: 'expense', sender: 'คุณผู้ทดลองใช้งาน', receiver: 'BTS / MRT', category: 'เดินทาง', note: 'ค่าเดินทางไป-กลับ' },
-          { id: 9005, date: `${today} 19:45`, amount: 450, type: 'expense', sender: 'คุณผู้ทดลองใช้งาน', receiver: 'ซูเปอร์มาร์เก็ต', category: 'ช้อปปิ้ง', note: 'ของใช้เข้าบ้าน' }
-        ],
-        goals: [
-          { id: 8001, title: 'PS5 Slim', targetAmount: 18990, savedAmount: 5000 },
-          { id: 8002, title: 'ทริปเที่ยวญี่ปุ่น', targetAmount: 35000, savedAmount: 12000 }
-        ]
-      };
-    }
-
-    function enterDemoMode() {
-      isDemoMode = true;
-      const sample = getSampleData();
-      allTransactions = sample.transactions;
-      allGoals = sample.goals;
-
-      document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.remove('hidden');
-      document.getElementById('demoBanner').classList.remove('hidden');
-      document.getElementById('displayAccountName').textContent = 'ผู้ทดลองใช้งาน (โหมดตัวอย่าง)';
-      document.getElementById('logoutBtn').textContent = '← กลับหน้าเข้าสู่ระบบ';
-
-      renderDashboard();
-      renderGoals();
-    }
-
-    function resetDemoData() {
-      const sample = getSampleData();
-      allTransactions = sample.transactions;
-      allGoals = sample.goals;
-      renderDashboard();
-      renderGoals();
-    }
-
-    function exitDemoToRegister() {
-      isDemoMode = false;
-      document.getElementById('dashboardSection').classList.add('hidden');
-      document.getElementById('demoBanner').classList.add('hidden');
-      document.getElementById('authSection').classList.remove('hidden');
-      if (!isRegisterMode) toggleAuthMode();
-    }
-
-    function loadSampleDataForUser() {
-      openConfirmModal({
-        title: 'เติมข้อมูลตัวอย่าง?',
-        desc: 'ระบบจะเพิ่มรายการรายรับ-รายจ่ายและเป้าหมายตัวอย่างให้คุณดูเป็นแนวทาง',
-        confirmText: 'เติมข้อมูลตัวอย่าง',
-        onConfirm: async () => {
-          const sample = getSampleData();
-          allTransactions = [...sample.transactions, ...allTransactions];
-          allGoals = [...sample.goals, ...allGoals];
-          saveLocalBackup();
-          renderDashboard();
-          renderGoals();
-          if (!isDemoMode) await syncWithServer();
-        }
-      });
-    }
 
     function openConfirmModal({ title, desc, confirmText = 'ลบรายการ', onConfirm }) {
       document.getElementById('confirmModalTitle').textContent = title;
@@ -446,7 +349,6 @@
     }
 
     function saveLocalBackup() {
-      if (isDemoMode) return;
       localStorage.setItem(getUserStorageKey('tx'), JSON.stringify(allTransactions));
       localStorage.setItem(getUserStorageKey('goals'), JSON.stringify(allGoals));
     }
@@ -527,12 +429,9 @@
     }
 
     async function showDashboard(user) {
-      isDemoMode = false;
       document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('demoBanner').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
-      document.getElementById('logoutBtn').textContent = 'ออกจากระบบ';
 
       loadLocalBackup();
       renderDashboard();
@@ -541,7 +440,6 @@
     }
 
     async function syncWithServer() {
-      if (isDemoMode) return;
       const token = localStorage.getItem('kebtangg_token');
       if (!token) return;
       try {
@@ -575,13 +473,6 @@
     }
 
     function logout() {
-      if (isDemoMode) {
-        isDemoMode = false;
-        document.getElementById('dashboardSection').classList.add('hidden');
-        document.getElementById('demoBanner').classList.add('hidden');
-        document.getElementById('authSection').classList.remove('hidden');
-        return;
-      }
       localStorage.removeItem('kebtangg_token');
       localStorage.removeItem('kebtangg_user');
       location.reload();
@@ -595,7 +486,7 @@
       tbody.innerHTML = '';
 
       if (!allTransactions.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-[#6B856B]">ยังไม่มีรายการบันทึก ลองเพิ่มรายการด้านบน หรือกดปุ่ม <strong>"✨ เติมข้อมูลตัวอย่าง"</strong> มุมขวาบนเพื่อดูตัวอย่าง</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-[#6B856B]">ยังไม่มีรายการบันทึก ลองสแกนสลิปหรือเพิ่มรายการด้านบนได้เลย</td></tr>`;
       }
 
       allTransactions.forEach(tx => {
@@ -699,14 +590,6 @@
       const targetAmount = parseFloat(document.getElementById('goalTargetInput').value);
       if (!title || !targetAmount) return;
 
-      if (isDemoMode) {
-        allGoals = [{ id: Date.now(), title, targetAmount, savedAmount: 0 }, ...allGoals];
-        renderGoals();
-        document.getElementById('goalTitleInput').value = '';
-        document.getElementById('goalTargetInput').value = '';
-        return;
-      }
-
       const res = await fetch('/api/goals', {
         method: 'POST',
         headers: {
@@ -731,29 +614,6 @@
       if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินที่ต้องการหักจากรายได้มาออม');
 
       const proceedAllocate = async () => {
-        if (isDemoMode) {
-          const targetGoal = allGoals.find(g => Number(g.id) === Number(goalId));
-          if (targetGoal) {
-            targetGoal.savedAmount = (parseFloat(targetGoal.savedAmount) || 0) + amount;
-            const now = new Date();
-            const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-            allTransactions.unshift({
-              id: Date.now(),
-              date: dateStr,
-              amount,
-              type: 'expense',
-              sender: 'รายได้หลัก',
-              receiver: `กระปุกเป้าหมาย: ${targetGoal.title}`,
-              category: 'ออมเงินเป้าหมาย',
-              note: `หักออมเข้าเป้าหมาย "${targetGoal.title}"`
-            });
-          }
-          renderDashboard();
-          renderGoals();
-          input.value = '';
-          return;
-        }
-
         await syncWithServer();
         const res = await fetch(`/api/goals/${goalId}/allocate`, {
           method: 'POST',
@@ -796,14 +656,12 @@
         desc: 'ยอดเงินสะสมในเป้าหมายนี้จะถูกลบออก',
         confirmText: 'ลบเป้าหมาย',
         onConfirm: async () => {
-          if (!isDemoMode) {
-            try {
-              await fetch('/api/goals/' + goalId, {
-                method: 'DELETE',
-                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
-              });
-            } catch (e) {}
-          }
+          try {
+            await fetch('/api/goals/' + goalId, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+            });
+          } catch (e) {}
           allGoals = allGoals.filter(g => Number(g.id) !== Number(goalId));
           saveLocalBackup();
           renderGoals();
@@ -835,13 +693,6 @@
       if (!file) return;
       const status = document.getElementById('scanStatus');
       status.classList.remove('hidden');
-
-      if (isDemoMode) {
-        status.textContent = '💡 ในโหมดทดลองใช้งาน กรุณาสมัครสมาชิกเพื่อเชื่อมต่อ AI สแกนสลิปจริงครับ';
-        e.target.value = '';
-        return;
-      }
-
       status.textContent = '⏳ กำลังให้ AI อ่านข้อมูลจากสลิป...';
 
       const formData = new FormData();
@@ -897,19 +748,11 @@
         date: dateStr,
         amount,
         type,
-        sender: type === 'income' ? 'เงินสด/อื่นๆ' : (isDemoMode ? 'ผู้ทดลองใช้งาน' : (user.accountName || 'ฉัน')),
-        receiver: type === 'income' ? (isDemoMode ? 'ผู้ทดลองใช้งาน' : (user.accountName || 'ฉัน')) : 'เงินสด/ร้านค้า',
+        sender: type === 'income' ? 'เงินสด/อื่นๆ' : (user.accountName || 'ฉัน'),
+        receiver: type === 'income' ? (user.accountName || 'ฉัน') : 'เงินสด/ร้านค้า',
         category,
         note: note || category
       };
-
-      if (isDemoMode) {
-        allTransactions.unshift({ id: Date.now(), ...newTx });
-        renderDashboard();
-        document.getElementById('manualAmount').value = '';
-        document.getElementById('manualNote').value = '';
-        return;
-      }
 
       const res = await fetch('/api/transactions', {
         method: 'POST',
@@ -930,13 +773,11 @@
     }
 
     async function updateCategory(id, category) {
-      if (!isDemoMode) {
-        await fetch('/api/transactions/' + id, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
-          body: JSON.stringify({ category })
-        });
-      }
+      await fetch('/api/transactions/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
+        body: JSON.stringify({ category })
+      });
       const target = allTransactions.find(t => Number(t.id) === Number(id));
       if (target) target.category = category;
       saveLocalBackup();
@@ -945,13 +786,11 @@
 
     async function toggleTxType(id, currentType) {
       const newType = currentType === 'income' ? 'expense' : 'income';
-      if (!isDemoMode) {
-        await fetch('/api/transactions/' + id, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
-          body: JSON.stringify({ type: newType })
-        });
-      }
+      await fetch('/api/transactions/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
+        body: JSON.stringify({ type: newType })
+      });
       const target = allTransactions.find(t => Number(t.id) === Number(id));
       if (target) target.type = newType;
       saveLocalBackup();
@@ -977,19 +816,17 @@
             }
           }
 
-          if (!isDemoMode) {
-            try {
-              const res = await fetch('/api/transactions/' + id, {
-                method: 'DELETE',
-                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
-              });
-              if (res.ok) {
-                const data = await res.json();
-                if (data.transactions) allTransactions = data.transactions;
-                if (data.goals && data.goals.length > 0) allGoals = data.goals;
-              }
-            } catch (e) {}
-          }
+          try {
+            const res = await fetch('/api/transactions/' + id, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') }
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.transactions) allTransactions = data.transactions;
+              if (data.goals && data.goals.length > 0) allGoals = data.goals;
+            }
+          } catch (e) {}
 
           allTransactions = allTransactions.filter(t => Number(t.id) !== Number(id));
           saveLocalBackup();
