@@ -18,13 +18,13 @@
   <style>
     body {
       font-family: 'Prompt', sans-serif;
-      background-color: #E3F0DC;
+      background-color: #F6FAF4;
       color: #263826;
     }
     .matcha-card {
-      background: rgba(255, 255, 255, 0.98);
-      border: 1px solid #C6DFB8;
-      box-shadow: 0 8px 24px -4px rgba(74, 124, 54, 0.1);
+      background: #ffffff;
+      border: 1px solid #DCEAD4;
+      box-shadow: 0 4px 16px rgba(56, 98, 40, 0.06);
     }
     .matcha-btn {
       background-color: #65A34E;
@@ -35,6 +35,9 @@
       background-color: #538B3E;
       transform: translateY(-1px);
     }
+    .hero-banner {
+      background: radial-gradient(circle at 20% 50%, #243C24 0%, #152415 65%, #0F1A0F 100%);
+    }
     @keyframes modalPop {
       from { opacity: 0; transform: scale(0.95) translateY(6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -44,170 +47,281 @@
     }
   </style>
 </head>
-<body class="bg-[#E3F0DC] text-[#263826] min-h-screen">
+<body class="min-h-screen flex flex-col">
 
-  <!-- 1. หน้าเข้าสู่ระบบ / สมัครสมาชิก -->
-  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gradient-to-br from-[#E2F3D8] via-[#D4E8C7] to-[#C2DFB6]">
-    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+  <!-- 1. แถบเมนูด้านบนสุด (Top Navbar สไตล์ Wongnai) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-[#E3EFE0] shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      
+      <!-- โลโก้ด้านซ้าย -->
+      <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="flex items-center gap-2 shrink-0">
+        <span class="text-2xl">🍵</span>
+        <span class="text-xl font-bold tracking-tight text-[#263826]">keb<span class="inline-block px-1.5 py-0.5 ml-0.5 rounded-full bg-[#65A34E] text-white text-sm font-semibold">tangg</span></span>
+      </a>
 
-      <!-- ฝั่งซ้าย: แนะนำแอปให้เข้าใจง่าย -->
-      <div class="lg:col-span-7 space-y-5 p-2 md:p-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-[#B9D8A8] text-xs font-semibold text-[#3E7B27]">
-          🍵 KebTangg • ผู้ช่วยเก็บเงินโทนมัทฉะ
-        </div>
-        <h1 class="text-3xl md:text-4xl font-bold text-[#1F311F] leading-tight">
-          จดรายรับ-รายจ่าย & ออมเงิน<br/>
-          <span class="text-[#4F8F38]">แค่โยนสลิป AI จัดการให้ครบ</span>
-        </h1>
-        <p class="text-sm md:text-base text-[#4B634B] leading-relaxed">
-          ไม่ต้องนั่งพิมพ์ตัวเลขทีละบรรทัด อัปโหลดสลิปโอนเงินปุ๊บ ระบบแยกหมวดหมู่ คำนวณเงินคงเหลือ และหักเข้ากระปุกเป้าหมายให้อัตโนมัติ
-        </p>
-
-        <!-- การ์ดจุดเด่น 3 ข้อ -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div class="bg-white/85 border border-[#C6DFB8] rounded-2xl p-4">
-            <div class="text-2xl mb-1.5">📸</div>
-            <h3 class="font-bold text-xs text-[#263826]">1. สแกนสลิปอัตโนมัติ</h3>
-            <p class="text-[11px] text-[#587258] mt-1">AI อ่านยอดเงิน วันเวลา และชื่อผู้รับ-โอนให้ทันที</p>
-          </div>
-          <div class="bg-white/85 border border-[#C6DFB8] rounded-2xl p-4">
-            <div class="text-2xl mb-1.5">🎯</div>
-            <h3 class="font-bold text-xs text-[#263826]">2. ออมเงินตามเป้าหมาย</h3>
-            <p class="text-[11px] text-[#587258] mt-1">ตั้งเป้าซื้อของ เช่น PS5 พร้อมแถบวัดความคืบหน้า</p>
-          </div>
-          <div class="bg-white/85 border border-[#C6DFB8] rounded-2xl p-4">
-            <div class="text-2xl mb-1.5">📊</div>
-            <h3 class="font-bold text-xs text-[#263826]">3. สรุปภาพรวมชัดเจน</h3>
-            <p class="text-[11px] text-[#587258] mt-1">ดูกราฟสัดส่วนรายจ่ายและส่งออกไฟล์ Excel/CSV ได้</p>
-          </div>
+      <!-- แถบค้นหาตรงกลาง -->
+      <div class="hidden md:flex items-center flex-1 max-w-xl mx-4">
+        <div class="flex items-center w-full rounded-lg border border-[#D4E4CC] bg-[#F8FCF6] overflow-hidden focus-within:ring-2 focus-within:ring-[#65A34E]">
+          <select id="searchCategoryFilter" onchange="renderDashboard()" class="px-3 py-2 text-xs text-[#3B523B] bg-transparent border-r border-[#E2EFE0] focus:outline-none cursor-pointer">
+            <option value="ALL">ทุกหมวดหมู่</option>
+            <option value="อาหาร">อาหาร</option>
+            <option value="เดินทาง">เดินทาง</option>
+            <option value="ช้อปปิ้ง">ช้อปปิ้ง</option>
+            <option value="บิล/ค่าน้ำไฟ">บิล/ค่าน้ำไฟ</option>
+            <option value="โอนเงิน">โอนเงิน</option>
+            <option value="เงินเดือน/รายรับ">เงินเดือน/รายรับ</option>
+            <option value="ออมเงินเป้าหมาย">ออมเงินเป้าหมาย</option>
+            <option value="อื่นๆ">อื่นๆ</option>
+          </select>
+          <input type="text" id="searchKeywordInput" oninput="renderDashboard()" placeholder="ค้นหารายการ บันทึกช่วยจำ หรือชื่อผู้โอน..." class="w-full px-3 py-2 text-xs bg-transparent focus:outline-none" />
+          <button type="button" onclick="scrollToSection('historySection')" class="px-4 py-2 bg-[#65A34E] hover:bg-[#538B3E] text-white flex items-center justify-center cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- ฝั่งขวา: กล่องเข้าสู่ระบบ / สมัครสมาชิก -->
-      <div class="lg:col-span-5 w-full max-w-md mx-auto matcha-card rounded-3xl p-7 md:p-8">
-        <div class="text-center mb-6">
-          <h2 id="authTitle" class="text-xl font-bold text-[#263826]">เข้าสู่ระบบบัญชีของคุณ</h2>
-          <p id="authSubtitle" class="text-xs text-[#587258] mt-1">เพื่อบันทึกข้อมูลส่วนตัวของคุณอย่างปลอดภัย</p>
+      <!-- ปุ่มเข้าสู่ระบบ / ข้อมูลผู้ใช้ มุมขวาบน -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- แสดงตอนยังไม่ล็อกอิน -->
+        <button type="button" id="topLoginBtn" onclick="openAuthModal(false)" class="flex items-center gap-2 px-4 py-2 rounded-full border border-[#D4E4CC] hover:bg-[#F4FAF0] text-xs font-semibold text-[#263826] transition cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-[#EAF4E4] text-[#4A8535] flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </span>
+          <span>เข้าสู่ระบบ</span>
+        </button>
+
+        <!-- แสดงตอนล็อกอินแล้ว -->
+        <div id="topUserBadge" class="hidden flex items-center gap-2">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F1F8EC] border border-[#C6DFB8] text-xs">
+            <span class="w-2 h-2 rounded-full bg-[#65A34E]"></span>
+            <span id="displayAccountName" class="font-semibold text-[#263826]">-</span>
+          </div>
+          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium border border-red-200 cursor-pointer">
+            ออก
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- 2. แบนเนอร์ขนาดใหญ่ด้านบน (Hero Banner สไตล์ Wongnai) -->
+  <section class="hero-banner text-white overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      
+      <!-- ข้อความฝั่งซ้าย -->
+      <div class="lg:col-span-6 space-y-3 text-center lg:text-left">
+        <div class="inline-flex items-center gap-1.5 text-sm font-medium text-[#B8E0A6]">
+          <span>keb<span class="px-1.5 py-0.5 rounded-full bg-white text-[#1E331E] font-bold text-xs">tangg</span></span>
+          <span>smart finance</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-bold leading-snug">
+          จดรายรับ-รายจ่ายอัตโนมัติ<br/>
+          โดย <span class="text-[#9BE07E]">"AI สแกนสลิป"</span>
+        </h1>
+        <p class="text-sm md:text-base text-[#D4E6CC] font-light">
+          ผู้ช่วยจัดการเงินส่วนตัว สไตล์ Minimal Matcha
+        </p>
+        <div class="pt-1">
+          <div class="font-serif italic text-3xl md:text-5xl tracking-wide text-[#F7F3E3]">
+            Save &amp; Track
+          </div>
+        </div>
+        <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+          <button type="button" id="heroActionBtn" onclick="handleHeroStartClick()" class="px-6 py-2.5 rounded-full bg-[#65A34E] hover:bg-[#538B3E] text-white text-xs md:text-sm font-semibold shadow-lg transition cursor-pointer">
+            เริ่มต้นใช้งานฟรี
+          </button>
+          <button type="button" onclick="scrollToSection('workspaceSection')" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm font-medium border border-white/25 transition cursor-pointer">
+            ดูเครื่องมือจัดการเงิน ↓
+          </button>
+        </div>
+      </div>
+
+      <!-- กรอบรูปการ์ดเอียงสไตล์โพลารอยด์ฝั่งขวา -->
+      <div class="lg:col-span-6 relative flex items-center justify-center py-4">
+        <!-- การ์ดเล็กใบที่ 1 -->
+        <div class="hidden sm:block absolute left-2 top-2 -rotate-6 bg-white p-2 rounded-lg shadow-xl text-[#263826] w-36">
+          <div class="bg-[#EDF7E7] rounded p-2.5 text-center">
+            <div class="text-xl">🧾</div>
+            <div class="text-[11px] font-bold mt-1">สแกนสลิป AI</div>
+            <div class="text-[10px] text-[#587258]">แยกหมวดให้อัตโนมัติ</div>
+          </div>
         </div>
 
-        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อผู้ใช้หรืออีเมล *</label>
-            <input type="text" id="usernameInput" autocomplete="off" placeholder="กรอกชื่อผู้ใช้" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+        <!-- การ์ดเล็กใบที่ 2 -->
+        <div class="hidden sm:block absolute left-10 bottom-0 rotate-3 bg-white p-2 rounded-lg shadow-xl text-[#263826] w-36 z-10">
+          <div class="bg-[#FFF7E6] rounded p-2.5 text-center">
+            <div class="text-xl">🎯</div>
+            <div class="text-[11px] font-bold mt-1">เป้าหมายการออม</div>
+            <div class="text-[10px] text-[#8C6518]">หักเข้ากระปุกทันที</div>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-xs font-medium text-[#3B523B] mb-1">รหัสผ่าน *</label>
-            <div class="relative">
-              <input type="password" id="passwordInput" autocomplete="new-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm pr-10" />
-              <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-[#587258] hover:text-[#263826] cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
-                <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                </svg>
-              </button>
+        <!-- การ์ดหลักใบใหญ่ -->
+        <div class="relative rotate-2 bg-white p-3 rounded-xl shadow-2xl text-[#263826] w-full max-w-sm">
+          <div class="bg-gradient-to-br from-[#E4F2DC] to-[#CBE3BE] rounded-lg p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#263826]">🍵 ภาพรวมกระเป๋าเงิน</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-semibold text-[#3E7B27]">พร้อมใช้งาน</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-left">
+              <div class="bg-white/90 rounded-lg p-2.5">
+                <div class="text-[10px] text-[#587258]">รายรับทั้งหมด</div>
+                <div id="bannerIncome" class="text-sm font-bold text-[#3E7B27]">฿0.00</div>
+              </div>
+              <div class="bg-white/90 rounded-lg p-2.5">
+                <div class="text-[10px] text-[#587258]">คงเหลือใช้ได้จริง</div>
+                <div id="bannerBalance" class="text-sm font-bold text-[#263826]">฿0.00</div>
+              </div>
+            </div>
+            <div class="bg-white/90 rounded-lg p-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-[#3B523B]">ยอดออมในเป้าหมายรวม</span>
+              <span id="bannerSaved" class="text-xs font-bold text-[#B87B14]">฿0.00</span>
             </div>
           </div>
-
-          <div id="accountNameGroup" class="hidden">
-            <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อจริง ในสลิปธนาคาร *</label>
-            <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ (เพื่อให้ AI รู้ว่าเป็นบัญชีคุณ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+          <!-- ป้ายคาดมุมล่างขวาแบบ #wongnaitasting -->
+          <div class="absolute -bottom-2 -right-2 -rotate-6 bg-[#65A34E] text-white text-[11px] font-bold px-3 py-1 rounded shadow-md">
+            #kebtanggapp
           </div>
-
-          <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
-            เข้าสู่ระบบ
-          </button>
-        </form>
-
-        <div class="text-center mt-5 text-xs text-[#587258]">
-          <span id="togglePromptText">ยังไม่มีบัญชีใช่ไหม?</span>
-          <button type="button" id="toggleModeBtn" onclick="toggleAuthMode()" class="font-semibold text-[#4A8535] hover:underline ml-1 cursor-pointer">
-            สมัครสมาชิกใหม่
-          </button>
+          <!-- ตราประทับวงกลมมุมบนขวา -->
+          <div class="hidden sm:flex absolute -top-5 -right-5 w-16 h-16 rounded-full bg-white border-2 border-[#C6DFB8] shadow-md flex-col items-center justify-center text-center">
+            <span class="text-base leading-none">🍵</span>
+            <span class="text-[9px] font-bold text-[#263826] mt-0.5">MATCHA</span>
+          </div>
         </div>
       </div>
 
     </div>
-  </div>
+  </section>
 
-  <!-- 2. หน้าหลักบันทึกรายรับ-รายจ่าย & เป้าหมาย -->
-  <div id="dashboardSection" class="hidden max-w-6xl mx-auto p-4 md:p-6 space-y-5">
+  <!-- 3. แถบไอคอนเมนูลัดวงกลม (Category Icons Bar สไตล์ Wongnai) -->
+  <section class="bg-white border-b border-[#E3EFE0] py-6">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="grid grid-cols-4 sm:grid-cols-8 gap-4 text-center">
+        
+        <button type="button" onclick="triggerQuickAction('scan')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#F5A623] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            📸
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">สแกนสลิป</span>
+        </button>
 
-    <!-- Header -->
-    <div class="matcha-card rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-[#263826] flex items-center gap-2">🍵 KebTangg <span class="text-xs font-normal px-2.5 py-0.5 rounded-full bg-[#E3F1DA] text-[#3F702E]">Matcha Edition</span></h1>
-        <p class="text-xs text-[#587258] mt-1">สวัสดีคุณ <span id="displayAccountName" class="font-semibold text-[#263826]">-</span> • บันทึกรายรับ-รายจ่ายและออมเงินตามเป้าหมาย</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#EAF4E4] hover:bg-[#DCECD2] text-[#2F5922] text-xs font-semibold border border-[#C3DFB5] cursor-pointer">
-          📥 Export CSV
+        <button type="button" onclick="triggerQuickAction('expense')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#D96B52] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            💸
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">จดรายจ่าย</span>
         </button>
-        <button type="button" onclick="logout()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold border border-red-200 cursor-pointer">
-          ออกจากระบบ
+
+        <button type="button" onclick="triggerQuickAction('income')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#65A34E] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            💰
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">จดรายรับ</span>
         </button>
+
+        <button type="button" onclick="triggerQuickAction('goals')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#24A19C] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            🎯
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">เป้าหมายออม</span>
+        </button>
+
+        <button type="button" onclick="triggerQuickAction('chart')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#3B82F6] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            📊
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">กราฟสรุป</span>
+        </button>
+
+        <button type="button" onclick="triggerQuickAction('history')" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#8B5CF6] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            📋
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">ประวัติรายการ</span>
+        </button>
+
+        <button type="button" onclick="exportCSV()" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#F59E0B] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            📥
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">Export CSV</span>
+        </button>
+
+        <button type="button" onclick="openAuthModal(true)" class="group flex flex-col items-center gap-2 cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-[#E5E7EB] text-[#4B5563] flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+            •••
+          </div>
+          <span class="text-xs font-medium text-[#3B523B] group-hover:text-[#65A34E]">บัญชีผู้ใช้</span>
+        </button>
+
       </div>
     </div>
+  </section>
 
-    <!-- คู่มือเริ่มต้นใช้งานแบบย่อ 3 ขั้นตอน -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">1</span>
-        <span class="text-[#3B523B]"><strong>เพิ่มรายรับ/รายจ่าย:</strong> อัปโหลดรูปสลิปให้ AI อ่าน หรือกรอกเองด้านล่าง</span>
+  <!-- 4. พื้นที่จัดการรายรับ-รายจ่าย & เป้าหมายการออม -->
+  <main id="workspaceSection" class="max-w-6xl mx-auto w-full px-4 py-8 space-y-6 flex-1">
+
+    <!-- แถบแจ้งเตือนให้เข้าสู่ระบบ (แสดงเฉพาะตอนยังไม่ล็อกอิน) -->
+    <div id="guestNoticeBar" class="bg-[#EEF7E8] border border-[#C6DFB8] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs text-[#2F5922]">
+        <span class="text-lg">🔒</span>
+        <span><strong>เข้าสู่ระบบเพื่อบันทึกข้อมูล:</strong> สมัครสมาชิกฟรีเพื่อให้ AI สแกนสลิปและเก็บข้อมูลรายรับ-รายจ่ายของคุณไว้ใช้งานได้ทุกที่</span>
       </div>
-      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">2</span>
-        <span class="text-[#3B523B]"><strong>ตั้งเป้าหมายการออม:</strong> สร้างกระปุกเป้าหมาย แล้วกด "หักรายได้ออม"</span>
-      </div>
-      <div class="bg-white/85 border border-[#C6DFB8] rounded-xl px-4 py-3 flex items-center gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#65A34E] text-white font-bold flex items-center justify-center shrink-0">3</span>
-        <span class="text-[#3B523B]"><strong>เช็กยอดคงเหลือจริง:</strong> ดูเงินที่เหลือใช้ได้จริงและสัดส่วนรายจ่ายทันที</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openAuthModal(false)" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FCF6] text-[#2F5922] text-xs font-semibold border border-[#C6DFB8] cursor-pointer">
+          เข้าสู่ระบบ
+        </button>
+        <button type="button" onclick="openAuthModal(true)" class="px-4 py-2 rounded-xl matcha-btn text-xs font-semibold cursor-pointer">
+          สมัครสมาชิก
+        </button>
       </div>
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-      <div class="matcha-card rounded-2xl p-4 md:p-5 border-l-4 border-l-[#65A34E]">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#65A34E]">
         <p class="text-xs text-[#587258]">รายรับทั้งหมด</p>
-        <h2 id="totalIncome" class="text-lg md:text-xl font-bold text-[#3E7B27] mt-1">฿0.00</h2>
+        <h2 id="totalIncome" class="text-xl font-bold text-[#3E7B27] mt-1">฿0.00</h2>
       </div>
-      <div class="matcha-card rounded-2xl p-4 md:p-5 border-l-4 border-l-[#D96B52]">
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#D96B52]">
         <p class="text-xs text-[#587258]">รายจ่าย & หักออม</p>
-        <h2 id="totalExpense" class="text-lg md:text-xl font-bold text-[#C24E35] mt-1">฿0.00</h2>
+        <h2 id="totalExpense" class="text-xl font-bold text-[#C24E35] mt-1">฿0.00</h2>
       </div>
-      <div class="matcha-card rounded-2xl p-4 md:p-5 border-l-4 border-l-[#3A6B5C]">
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#3A6B5C]">
         <p class="text-xs text-[#587258]">รายได้คงเหลือใช้ได้จริง</p>
-        <h2 id="netBalance" class="text-lg md:text-xl font-bold text-[#263826] mt-1">฿0.00</h2>
+        <h2 id="netBalance" class="text-xl font-bold text-[#263826] mt-1">฿0.00</h2>
       </div>
-      <div class="matcha-card rounded-2xl p-4 md:p-5 border-l-4 border-l-[#E6A132]">
+      <div class="matcha-card rounded-2xl p-5 border-l-4 border-l-[#E6A132]">
         <p class="text-xs text-[#587258]">ยอดเงินออมในเป้าหมายรวม</p>
-        <h2 id="totalSavedGoals" class="text-lg md:text-xl font-bold text-[#B87B14] mt-1">฿0.00</h2>
+        <h2 id="totalSavedGoals" class="text-xl font-bold text-[#B87B14] mt-1">฿0.00</h2>
       </div>
     </div>
 
     <!-- Scan Slip & Manual Add -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="matcha-card rounded-2xl p-5 md:p-6">
-        <h3 class="font-bold text-base mb-1">📸 วิธีที่ 1: สแกนสลิปโอนเงินอัตโนมัติ (AI)</h3>
+    <div id="actionCardsSection" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div id="scanCard" class="matcha-card rounded-2xl p-6">
+        <h3 class="font-bold text-base mb-1">📸 สแกนสลิปโอนเงินอัตโนมัติ (AI)</h3>
         <p class="text-xs text-[#587258] mb-4">อัปโหลดรูปสลิปธนาคาร ระบบจะเช็กชื่อผู้รับและอ่านบันทึกช่วยจำให้อัตโนมัติ</p>
 
         <div class="border-2 border-dashed border-[#B7D6A7] rounded-2xl p-6 text-center bg-[#F6FBF3] hover:bg-[#EFF8EA] transition">
           <input type="file" id="slipFileInput" accept="image/*" class="hidden" onchange="handleSlipUpload(event)" />
-          <label for="slipFileInput" class="cursor-pointer inline-flex flex-col items-center">
+          <label for="slipFileInput" onclick="return ensureLoggedIn()" class="cursor-pointer inline-flex flex-col items-center">
             <span class="text-3xl mb-2">🧾</span>
-            <span class="px-5 py-2.5 rounded-xl matcha-btn text-xs font-semibold shadow-sm">คลิกเพื่อเลือกรูปสลิปโอนเงิน</span>
+            <span class="px-5 py-2.5 rounded-xl matcha-btn text-xs font-semibold shadow-sm">เลือกรูปสลิปโอนเงิน</span>
             <span class="text-[11px] text-[#6B856B] mt-2">รองรับไฟล์ JPG, PNG, WEBP</span>
           </label>
           <p id="scanStatus" class="text-xs font-medium text-[#4A8535] mt-3 hidden"></p>
         </div>
       </div>
 
-      <div class="matcha-card rounded-2xl p-5 md:p-6">
-        <h3 class="font-bold text-base mb-1">✍️ วิธีที่ 2: บันทึกรายการด้วยตนเอง</h3>
-        <p class="text-xs text-[#587258] mb-4">เพิ่มรายการรายรับหรือรายจ่ายเงินสดอย่างรวดเร็ว</p>
+      <div id="manualCard" class="matcha-card rounded-2xl p-6">
+        <h3 class="font-bold text-base mb-1">✍️ บันทึกรายการด้วยตนเอง</h3>
+        <p class="text-xs text-[#587258] mb-4">เพิ่มรายการรายรับหรือรายจ่ายเงินสด</p>
 
         <form onsubmit="handleManualAdd(event)" class="grid grid-cols-2 gap-3 text-xs">
           <div>
@@ -219,7 +333,7 @@
           </div>
           <div>
             <label class="block mb-1 font-medium">จำนวนเงิน (บาท)</label>
-            <input type="number" step="0.01" id="manualAmount" required placeholder="เช่น 120" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
+            <input type="number" step="0.01" id="manualAmount" required placeholder="0.00" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
           </div>
           <div>
             <label class="block mb-1 font-medium">หมวดหมู่</label>
@@ -235,7 +349,7 @@
           </div>
           <div>
             <label class="block mb-1 font-medium">บันทึกช่วยจำ</label>
-            <input type="text" id="manualNote" placeholder="เช่น ข้าวมันไก่, เงินเดือน" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
+            <input type="text" id="manualNote" placeholder="เช่น ค่ากาแฟ, เงินเดือน" class="w-full p-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6]" />
           </div>
           <div class="col-span-2 mt-1">
             <button type="submit" class="w-full py-2.5 rounded-xl matcha-btn font-semibold cursor-pointer">+ บันทึกรายการ</button>
@@ -245,11 +359,11 @@
     </div>
 
     <!-- ส่วนเป้าหมายการออม (Savings Goals) -->
-    <div class="matcha-card rounded-2xl p-5 md:p-6">
+    <div id="goalsSection" class="matcha-card rounded-2xl p-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
         <div>
           <h3 class="font-bold text-base flex items-center gap-2">🎯 เป้าหมายการออม (กระปุกเก็บเงิน)</h3>
-          <p class="text-xs text-[#587258]">ตั้งเป้าหมาย เช่น PS5 20,000 บาท แล้วกดปุ่ม "หักรายได้ออม" หรือโอนเข้าบัญชีตัวเองพร้อมพิมพ์ชื่อเป้าหมายในสลิป</p>
+          <p class="text-xs text-[#587258]">ตั้งเป้าหมาย เช่น PS5 20,000 บาท เมื่อโอนเข้าบัญชีตัวเองพร้อมบันทึกช่วยจำ "PS5" ระบบจะออมเข้าเป้าหมายให้อัตโนมัติ</p>
         </div>
         <form onsubmit="handleCreateGoal(event)" class="flex flex-wrap items-center gap-2 text-xs">
           <input type="text" id="goalTitleInput" required placeholder="ชื่อเป้าหมาย (เช่น PS5)" class="px-3 py-2 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] w-44" />
@@ -262,17 +376,17 @@
     </div>
 
     <!-- Chart & Transactions -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <div class="matcha-card rounded-2xl p-5 md:p-6">
+    <div id="historySection" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div id="chartCard" class="matcha-card rounded-2xl p-6">
         <h3 class="font-bold text-base mb-4">📊 สัดส่วนรายจ่าย & การออม</h3>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
         </div>
       </div>
 
-      <div class="matcha-card rounded-2xl p-5 md:p-6 lg:col-span-2 overflow-x-auto">
+      <div class="matcha-card rounded-2xl p-6 lg:col-span-2 overflow-x-auto">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-bold text-base">📋 ประวัติรายการล่าสุด <span class="text-[11px] font-normal text-[#6B856B]">(คลิกที่ตัวเลขเงินเพื่อสลับรายรับ/รายจ่ายได้)</span></h3>
+          <h3 class="font-bold text-base">📋 ประวัติรายการล่าสุด <span class="text-[11px] font-normal text-[#6B856B]">(คลิกที่ยอดเงินเพื่อสลับรายรับ/รายจ่ายได้)</span></h3>
           <span id="txCount" class="text-xs text-[#587258]">0 รายการ</span>
         </div>
         <table class="w-full text-left border-collapse text-xs">
@@ -287,6 +401,58 @@
           </thead>
           <tbody id="txTableBody" class="divide-y divide-[#EEF5EA]"></tbody>
         </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal เข้าสู่ระบบ / สมัครสมาชิก -->
+  <div id="authModal" onclick="if(event.target===this) closeAuthModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2E1E]/45 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white border border-[#C6DFB8] rounded-3xl p-7 md:p-8 shadow-2xl modal-animate relative">
+      <button type="button" onclick="closeAuthModal()" class="absolute right-5 top-5 text-[#6B856B] hover:text-[#263826] cursor-pointer text-sm">✕</button>
+      
+      <div class="text-center mb-6">
+        <div class="text-3xl mb-1">🍵</div>
+        <h2 id="authTitle" class="text-xl font-bold text-[#263826]">เข้าสู่ระบบ</h2>
+        <p id="authSubtitle" class="text-xs text-[#587258] mt-1">จัดการรายรับ-รายจ่ายและเป้าหมายการออม</p>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อผู้ใช้หรืออีเมล *</label>
+          <input type="text" id="usernameInput" autocomplete="off" placeholder="กรอกชื่อผู้ใช้" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">รหัสผ่าน *</label>
+          <div class="relative">
+            <input type="password" id="passwordInput" autocomplete="new-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm pr-10" />
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-[#587258] hover:text-[#263826] cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
+              <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="accountNameGroup" class="hidden">
+          <label class="block text-xs font-medium text-[#3B523B] mb-1">ชื่อจริง ในสลิปธนาคาร *</label>
+          <input type="text" id="accountNameInput" autocomplete="off" placeholder="เช่น อัครวินท์ (ใส่ชื่อจริงเพื่อให้จับคู่สลิปแม่นยำ)" class="w-full px-4 py-2.5 rounded-xl border border-[#C6DFB8] bg-[#F8FCF6] focus:outline-none focus:ring-2 focus:ring-[#65A34E] text-sm" />
+        </div>
+
+        <button type="submit" id="submitAuthBtn" class="w-full py-3 rounded-xl matcha-btn font-semibold text-sm shadow-md cursor-pointer">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div class="text-center mt-5 text-xs text-[#587258]">
+        <span id="togglePromptText">ยังไม่มีบัญชีใช่ไหม?</span>
+        <button type="button" id="toggleModeBtn" onclick="toggleAuthMode()" class="font-semibold text-[#4A8535] hover:underline ml-1 cursor-pointer">
+          สมัครสมาชิกใหม่
+        </button>
       </div>
     </div>
   </div>
@@ -320,6 +486,67 @@
     let currentNetBalance = 0;
     let pendingConfirmCallback = null;
 
+    function isLoggedIn() {
+      return Boolean(localStorage.getItem('kebtangg_token'));
+    }
+
+    function ensureLoggedIn() {
+      if (!isLoggedIn()) {
+        openAuthModal(false);
+        return false;
+      }
+      return true;
+    }
+
+    function openAuthModal(register = false) {
+      isRegisterMode = register;
+      document.getElementById('authTitle').textContent = isRegisterMode ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+      document.getElementById('accountNameGroup').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('submitAuthBtn').textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('togglePromptText').textContent = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชีใช่ไหม?';
+      document.getElementById('toggleModeBtn').textContent = isRegisterMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิกใหม่';
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function handleHeroStartClick() {
+      if (isLoggedIn()) {
+        scrollToSection('workspaceSection');
+      } else {
+        openAuthModal(true);
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function triggerQuickAction(action) {
+      if (action === 'scan') {
+        scrollToSection('scanCard');
+        if (isLoggedIn()) document.getElementById('slipFileInput').click();
+      } else if (action === 'expense') {
+        document.getElementById('manualType').value = 'expense';
+        scrollToSection('manualCard');
+        document.getElementById('manualAmount').focus();
+      } else if (action === 'income') {
+        document.getElementById('manualType').value = 'income';
+        scrollToSection('manualCard');
+        document.getElementById('manualAmount').focus();
+      } else if (action === 'goals') {
+        scrollToSection('goalsSection');
+        document.getElementById('goalTitleInput').focus();
+      } else if (action === 'chart') {
+        scrollToSection('chartCard');
+      } else if (action === 'history') {
+        scrollToSection('historySection');
+      }
+    }
+
     function openConfirmModal({ title, desc, confirmText = 'ลบรายการ', onConfirm }) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalDesc').textContent = desc;
@@ -340,7 +567,10 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeConfirmModal();
+      if (e.key === 'Escape') {
+        closeConfirmModal();
+        closeAuthModal();
+      }
     });
 
     function getUserStorageKey(suffix) {
@@ -349,6 +579,7 @@
     }
 
     function saveLocalBackup() {
+      if (!isLoggedIn()) return;
       localStorage.setItem(getUserStorageKey('tx'), JSON.stringify(allTransactions));
       localStorage.setItem(getUserStorageKey('goals'), JSON.stringify(allGoals));
     }
@@ -366,6 +597,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       const token = localStorage.getItem('kebtangg_token');
       const user = JSON.parse(localStorage.getItem('kebtangg_user') || 'null');
+      renderDashboard();
+      renderGoals();
       if (token && user) {
         showDashboard(user);
       }
@@ -384,7 +617,7 @@
 
     function toggleAuthMode() {
       isRegisterMode = !isRegisterMode;
-      document.getElementById('authTitle').textContent = isRegisterMode ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบบัญชีของคุณ';
+      document.getElementById('authTitle').textContent = isRegisterMode ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
       document.getElementById('accountNameGroup').classList.toggle('hidden', !isRegisterMode);
       document.getElementById('submitAuthBtn').textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
       document.getElementById('togglePromptText').textContent = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชีใช่ไหม?';
@@ -420,6 +653,7 @@
         }
         localStorage.setItem('kebtangg_token', data.token);
         localStorage.setItem('kebtangg_user', JSON.stringify(data.user));
+        closeAuthModal();
         showDashboard(data.user);
       } catch (err) {
         alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: ' + err.message);
@@ -429,9 +663,11 @@
     }
 
     async function showDashboard(user) {
-      document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.remove('hidden');
+      document.getElementById('topLoginBtn').classList.add('hidden');
+      document.getElementById('topUserBadge').classList.remove('hidden');
+      document.getElementById('guestNoticeBar').classList.add('hidden');
       document.getElementById('displayAccountName').textContent = user.accountName || user.username;
+      document.getElementById('heroActionBtn').textContent = 'เริ่มบันทึกรายการ ↓';
 
       loadLocalBackup();
       renderDashboard();
@@ -485,9 +721,8 @@
       const tbody = document.getElementById('txTableBody');
       tbody.innerHTML = '';
 
-      if (!allTransactions.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-[#6B856B]">ยังไม่มีรายการบันทึก ลองสแกนสลิปหรือเพิ่มรายการด้านบนได้เลย</td></tr>`;
-      }
+      const filterCat = document.getElementById('searchCategoryFilter')?.value || 'ALL';
+      const keyword = (document.getElementById('searchKeywordInput')?.value || '').trim().toLowerCase();
 
       allTransactions.forEach(tx => {
         const amt = parseFloat(tx.amount) || 0;
@@ -497,7 +732,21 @@
           expense += amt;
           categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
         }
+      });
 
+      const filteredTx = allTransactions.filter(tx => {
+        const matchCat = filterCat === 'ALL' || tx.category === filterCat;
+        const text = `${tx.note || ''} ${tx.sender || ''} ${tx.receiver || ''} ${tx.category || ''}`.toLowerCase();
+        const matchKey = !keyword || text.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (!filteredTx.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-[#6B856B]">ยังไม่มีรายการบันทึก</td></tr>`;
+      }
+
+      filteredTx.forEach(tx => {
+        const amt = parseFloat(tx.amount) || 0;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#F7FBF4]';
         tr.innerHTML = `
@@ -525,10 +774,18 @@
       });
 
       currentNetBalance = income - expense;
-      document.getElementById('totalIncome').textContent = '฿' + income.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      document.getElementById('totalExpense').textContent = '฿' + expense.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      document.getElementById('netBalance').textContent = '฿' + currentNetBalance.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-      document.getElementById('txCount').textContent = allTransactions.length + ' รายการ';
+      const fmtIncome = '฿' + income.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      const fmtExpense = '฿' + expense.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      const fmtBalance = '฿' + currentNetBalance.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+
+      document.getElementById('totalIncome').textContent = fmtIncome;
+      document.getElementById('totalExpense').textContent = fmtExpense;
+      document.getElementById('netBalance').textContent = fmtBalance;
+      document.getElementById('txCount').textContent = filteredTx.length + ' รายการ';
+
+      // อัปเดตตัวเลขบนการ์ดในแบนเนอร์ด้านบนด้วย
+      document.getElementById('bannerIncome').textContent = fmtIncome;
+      document.getElementById('bannerBalance').textContent = fmtBalance;
 
       renderChart(categoryTotals);
     }
@@ -581,11 +838,14 @@
         container.appendChild(card);
       });
 
-      document.getElementById('totalSavedGoals').textContent = '฿' + totalSaved.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      const fmtSaved = '฿' + totalSaved.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+      document.getElementById('totalSavedGoals').textContent = fmtSaved;
+      document.getElementById('bannerSaved').textContent = fmtSaved;
     }
 
     async function handleCreateGoal(e) {
       e.preventDefault();
+      if (!ensureLoggedIn()) return;
       const title = document.getElementById('goalTitleInput').value.trim();
       const targetAmount = parseFloat(document.getElementById('goalTargetInput').value);
       if (!title || !targetAmount) return;
@@ -609,6 +869,7 @@
     }
 
     async function allocateToGoal(goalId) {
+      if (!ensureLoggedIn()) return;
       const input = document.getElementById('allocInput_' + goalId);
       const amount = parseFloat(input.value);
       if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินที่ต้องการหักจากรายได้มาออม');
@@ -648,6 +909,7 @@
     }
 
     function deleteGoal(goalId) {
+      if (!ensureLoggedIn()) return;
       const targetGoal = allGoals.find(g => Number(g.id) === Number(goalId));
       const title = targetGoal ? targetGoal.title : 'เป้าหมายนี้';
 
@@ -691,6 +953,10 @@
     async function handleSlipUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!ensureLoggedIn()) {
+        e.target.value = '';
+        return;
+      }
       const status = document.getElementById('scanStatus');
       status.classList.remove('hidden');
       status.textContent = '⏳ กำลังให้ AI อ่านข้อมูลจากสลิป...';
@@ -736,6 +1002,7 @@
 
     async function handleManualAdd(e) {
       e.preventDefault();
+      if (!ensureLoggedIn()) return;
       const user = JSON.parse(localStorage.getItem('kebtangg_user') || '{}');
       const type = document.getElementById('manualType').value;
       const amount = parseFloat(document.getElementById('manualAmount').value);
@@ -773,6 +1040,7 @@
     }
 
     async function updateCategory(id, category) {
+      if (!ensureLoggedIn()) return;
       await fetch('/api/transactions/' + id, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('kebtangg_token') },
@@ -785,6 +1053,7 @@
     }
 
     async function toggleTxType(id, currentType) {
+      if (!ensureLoggedIn()) return;
       const newType = currentType === 'income' ? 'expense' : 'income';
       await fetch('/api/transactions/' + id, {
         method: 'PUT',
@@ -798,6 +1067,7 @@
     }
 
     function deleteTx(id) {
+      if (!ensureLoggedIn()) return;
       const targetTx = allTransactions.find(t => Number(t.id) === Number(id));
       const label = targetTx
         ? (targetTx.note || (targetTx.type === 'income' ? 'รับโอนจาก ' + targetTx.sender : 'โอนไป ' + targetTx.receiver))
