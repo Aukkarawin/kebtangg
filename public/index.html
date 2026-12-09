@@ -116,7 +116,7 @@
       
       <!-- ข้อความฝั่งซ้าย -->
       <div class="lg:col-span-6 space-y-3 text-center lg:text-left">
-       <div class="inline-flex items-center gap-2 text-sm font-medium text-[#B8E0A6]">
+        <div class="inline-flex items-center gap-2 text-sm font-medium text-[#B8E0A6]">
           <span class="px-3 py-0.5 rounded-full bg-white text-[#1E331E] font-bold text-xs shadow-xs">kebtangg</span>
           <span>smart finance</span>
         </div>
@@ -378,10 +378,10 @@
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
 
-          <!-- น้องหมูออมสินตรงกลางวงกลม -->
+          <!-- น้องหมูออมสินตรงกลางวงกลม (3 สถานะ: เขียว / ทอง / แดง) -->
           <div class="pointer-events-none absolute inset-0 flex items-center justify-center pb-7">
             
-            <!-- 1. หมูตัวเขียว (สถานะปกติ / ยังไม่มีรายการ) -->
+            <!-- 1. หมูตัวเขียว (ยังไม่มีรายการ หรือ รายรับ = รายจ่าย) -->
             <svg id="pigGreenSvg" class="w-24 h-24 transition-all duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
               <ellipse cx="62" cy="96" rx="28" ry="4" fill="#E3EFE0"/>
               <circle cx="60" cy="28" r="11" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
@@ -401,7 +401,47 @@
               <path d="M92 58 C100 58, 102 48, 96 48 C92 48, 92 55, 99 55 C103 55, 105 51, 105 49" stroke="#16A34A" stroke-width="3" stroke-linecap="round" fill="none"/>
             </svg>
 
-            <!-- 2. หมูตัวแดงกระปุกแตก (รายจ่ายมากกว่ารายรับ) -->
+            <!-- 2. หมูตัวสีทองประกายวิ้ง (รายรับ > รายจ่าย) -->
+            <svg id="pigGoldSvg" class="hidden w-24 h-24 transition-all duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDE047" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="goldBody" x1="25" y1="35" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="45%" stop-color="#FACC15"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+                <linearGradient id="goldSnout" x1="24" y1="54" x2="36" y2="71" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FEF9C3"/>
+                  <stop offset="100%" stop-color="#EAB308"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="54" fill="url(#goldGlow)"/>
+              <ellipse cx="62" cy="96" rx="28" ry="4" fill="#FEF3C7"/>
+              <circle cx="60" cy="28" r="11" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+              <circle cx="60" cy="28" r="7" stroke="#FEF9C3" stroke-width="1.3"/>
+              <rect x="43" y="80" width="9" height="14" rx="4" fill="#B45309"/>
+              <rect x="70" y="80" width="9" height="14" rx="4" fill="#B45309"/>
+              <path d="M38 44 L34 30 L48 37 Z" fill="#EAB308" stroke="#B45309" stroke-width="1.2"/>
+              <ellipse cx="61" cy="63" rx="31" ry="25" fill="url(#goldBody)" stroke="#B45309" stroke-width="1.5"/>
+              <path d="M42 46 Q55 41 72 46" stroke="#FEF9C3" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+              <rect x="51" y="40" width="20" height="4" rx="2" fill="#78350F"/>
+              <rect x="24" y="54" width="12" height="17" rx="6" fill="url(#goldSnout)" stroke="#B45309" stroke-width="1.3"/>
+              <circle cx="28" cy="62.5" r="1.5" fill="#78350F"/>
+              <circle cx="32" cy="62.5" r="1.5" fill="#78350F"/>
+              <path d="M41 54 Q44 50 47 54" stroke="#78350F" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M37 70 Q43 75 49 69" stroke="#78350F" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <rect x="47" y="82" width="9" height="13" rx="4" fill="#FACC15" stroke="#B45309" stroke-width="1.2"/>
+              <rect x="66" y="82" width="9" height="13" rx="4" fill="#FACC15" stroke="#B45309" stroke-width="1.2"/>
+              <path d="M92 58 C100 58, 102 48, 96 48 C92 48, 92 55, 99 55 C103 55, 105 51, 105 49" stroke="#D97706" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M84 32 L86 37 L91 39 L86 41 L84 46 L82 41 L77 39 L82 37 Z" fill="#FEF08A"/>
+              <path d="M96 68 L97.5 71.5 L101 73 L97.5 74.5 L96 78 L94.5 74.5 L91 73 L94.5 71.5 Z" fill="#FDE047"/>
+              <path d="M22 39 L23.5 42.5 L27 44 L23.5 45.5 L22 49 L20.5 45.5 L17 44 L20.5 42.5 Z" fill="#FEF08A"/>
+            </svg>
+
+            <!-- 3. หมูตัวแดงกระปุกแตก (รายจ่าย > รายรับ) -->
             <svg id="pigRedSvg" class="hidden w-24 h-24 transition-all duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
               <ellipse cx="62" cy="96" rx="28" ry="4" fill="#FEE2E2"/>
               <ellipse cx="82" cy="93" rx="8" ry="3.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
@@ -1007,13 +1047,20 @@
     }
 
     function renderChart(categoryTotals, totalIncome = 0, totalExpense = 0) {
-      // สลับหมูตัวเขียว / หมูตัวแดง อัตโนมัติ
+      // สลับหมู 3 สถานะ: แดง (จ่าย > รับ) | ทอง (รับ > จ่าย) | เขียว (ยังไม่มีรายการ หรือ รับ = จ่าย)
       const pigGreen = document.getElementById('pigGreenSvg');
+      const pigGold = document.getElementById('pigGoldSvg');
       const pigRed = document.getElementById('pigRedSvg');
-      if (pigGreen && pigRed) {
-        const isOverBudget = allTransactions.length > 0 && totalExpense > totalIncome;
-        pigGreen.classList.toggle('hidden', isOverBudget);
-        pigRed.classList.toggle('hidden', !isOverBudget);
+
+      if (pigGreen && pigGold && pigRed) {
+        const hasTx = allTransactions.length > 0;
+        const isRed = hasTx && totalExpense > totalIncome;
+        const isGold = hasTx && totalIncome > totalExpense;
+        const isGreen = !isRed && !isGold;
+
+        pigGreen.classList.toggle('hidden', !isGreen);
+        pigGold.classList.toggle('hidden', !isGold);
+        pigRed.classList.toggle('hidden', !isRed);
       }
 
       const ctx = document.getElementById('expenseChart').getContext('2d');
