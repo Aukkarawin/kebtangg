@@ -1119,15 +1119,17 @@
       const labels = Object.keys(categoryTotals);
       const values = Object.values(categoryTotals);
 
-      const chartColors = labels.map((label, idx) => {
-        if (!values.length) return '#E2E8F0';
-        if (label.includes('(รายรับ)')) {
-          const incomePalette = ['#16A34A', '#22C55E', '#10B981', '#059669'];
-          return incomePalette[idx % incomePalette.length];
-        }
-        const expensePalette = ['#EF4444', '#F59E0B', '#3B82F6', '#EC4899', '#8B5CF6', '#64748B'];
-        return expensePalette[idx % expensePalette.length];
-      });
+      // กำหนดสีกราฟ: ยังไม่มีรายการ = สีเขียวอ่อน | รายรับ = โทนสีทอง | รายจ่าย = โทนสีเขียว/ฟ้า/แดง
+      const chartColors = values.length
+        ? labels.map((label, idx) => {
+            if (label.includes('(รายรับ)')) {
+              const incomeGoldPalette = ['#FACC15', '#F59E0B', '#EAB308', '#D97706'];
+              return incomeGoldPalette[idx % incomeGoldPalette.length];
+            }
+            const expensePalette = ['#16A34A', '#10B981', '#0EA5E9', '#EF4444', '#8B5CF6', '#64748B'];
+            return expensePalette[idx % expensePalette.length];
+          })
+        : ['#D1FAE5'];
 
       expenseChartInstance = new Chart(ctx, {
         type: 'doughnut',
