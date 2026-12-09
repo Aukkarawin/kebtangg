@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -106,7 +107,7 @@
             <span id="displayAccountName" class="font-semibold text-[#1E293B]">-</span>
           </div>
           <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium border border-red-200 cursor-pointer">
-            logout
+            ออก
           </button>
         </div>
       </div>
@@ -421,7 +422,7 @@
     <!-- Chart & Transactions -->
     <div id="historySection" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div id="chartCard" class="clean-card rounded-3xl p-6">
-        <h3 class="font-bold text-base text-[#1E293B] mb-4">📊 สัดส่วนรายจ่าย & การออม</h3>
+        <h3 class="font-bold text-base text-[#1E293B] mb-4">📊 สัดส่วนรายรับ-รายจ่าย & การออม</h3>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="expenseChart"></canvas>
 
@@ -891,9 +892,12 @@
         const amt = parseFloat(tx.amount) || 0;
         if (tx.type === 'income') {
           income += amt;
+          const label = `${tx.category} (รายรับ)`;
+          categoryTotals[label] = (categoryTotals[label] || 0) + amt;
         } else {
           expense += amt;
-          categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + amt;
+          const label = `${tx.category} (รายจ่าย)`;
+          categoryTotals[label] = (categoryTotals[label] || 0) + amt;
         }
       });
 
@@ -1114,13 +1118,24 @@
       if (expenseChartInstance) expenseChartInstance.destroy();
       const labels = Object.keys(categoryTotals);
       const values = Object.values(categoryTotals);
+
+      const chartColors = labels.map((label, idx) => {
+        if (!values.length) return '#E2E8F0';
+        if (label.includes('(รายรับ)')) {
+          const incomePalette = ['#16A34A', '#22C55E', '#10B981', '#059669'];
+          return incomePalette[idx % incomePalette.length];
+        }
+        const expensePalette = ['#EF4444', '#F59E0B', '#3B82F6', '#EC4899', '#8B5CF6', '#64748B'];
+        return expensePalette[idx % expensePalette.length];
+      });
+
       expenseChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: labels.length ? labels : ['ยังไม่มีรายจ่าย'],
+          labels: labels.length ? labels : ['ยังไม่มีรายการ'],
           datasets: [{
             data: values.length ? values : [1],
-            backgroundColor: values.length ? ['#169386', '#2563EB', '#F59E0B', '#EC4899', '#8B5CF6', '#10B981', '#64748B'] : ['#E2E8F0'],
+            backgroundColor: chartColors,
             borderWidth: 0
           }]
         },
